@@ -82,6 +82,9 @@ main section{padding-block:20px 48px}
 main section[hidden]{display:none}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
 .head h2{font-size:34px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px;background:var(--card)}
+.seg button{border:0;min-height:38px;padding:6px 16px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--bar);color:#fff}
 .fig{position:relative;height:clamp(240px,34vw,360px);background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .adds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
@@ -103,7 +106,7 @@ main section[hidden]{display:none}
 </style>
 <main>
 <section id="v-units" class="wrap">
-  <div class="head"><h2 id="uTitle">Units</h2><span class="mute" id="uNote"></span></div>
+  <div class="head"><h2 id="uTitle">Units</h2><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div></div>
   <div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div>
   <div id="warnBox"></div>
   <div class="adds">
@@ -410,41 +413,48 @@ function renderFigs(){
 }
 function elevation(){
   const s=$('#elevSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const p=P(),floor=[],wall=[];
+  const p=P(),floor=[],wall=[],is3=st.view==='3d';
+  $$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(is3?'3d':'front')));
   p.units.forEach((u,i)=>{for(let j=0;j<Math.max(0,Math.round(+u.qty||0));j++)(u.type==='wall'?wall:floor).push({u,i})});
   if(!floor.length&&!wall.length){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';return}
   const runF=floor.reduce((a,o)=>a+(+o.u.w||0),0),runW=wall.reduce((a,o)=>a+(+o.u.w||0),0),run=Math.max(runF,runW,600);
+  const D0=Math.max(300,...floor.concat(wall).map(o=>+o.u.d||0))+(is3?20:0),cx=is3?.42:0,cy=is3?.26:0;
   const topMax=Math.max(2300,...floor.map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)+30),...wall.map(o=>1450+(+o.u.h||0)));
-  const padX=24,padT=18,padB=34,k=Math.min((W-2*padX)/run,(H-padT-padB)/topMax),ox=(W-run*k)/2,gy=H-padB;
-  const X=v=>ox+v*k,Y=v=>gy-v*k;let o='';
+  const padX=24,padT=18,padB=34,k=Math.min((W-2*padX)/(run+D0*cx),(H-padT-padB)/(topMax+D0*cy)),ox=(W-(run+D0*cx)*k)/2,gy=H-padB;
+  const X=(v,z=0)=>ox+(v+z*cx)*k,Y=(v,z=0)=>gy-(v+z*cy)*k;let o='';
+  const poly=(pts,fill,sw=1)=>'<polygon points="'+pts.map(q=>X(q[0],q[2]).toFixed(1)+','+Y(q[1],q[2]).toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="var(--ink)" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+  const TOPC='color-mix(in srgb,var(--ply) 10%,var(--card))',SIDEC='color-mix(in srgb,var(--ply) 38%,var(--card))',FRONTC='color-mix(in srgb,var(--ply) 22%,var(--card))';
+  // box in 3D: top and right side, then the caller draws the front
+  const shell=(x,y0,w,h,zf,zb)=>is3?poly([[x,y0+h,zf],[x+w,y0+h,zf],[x+w,y0+h,zb],[x,y0+h,zb]],TOPC)+poly([[x+w,y0,zf],[x+w,y0+h,zf],[x+w,y0+h,zb],[x+w,y0,zb]],SIDEC):'';
+  if(is3)o+='<line x1="'+X(-100,D0)+'" x2="'+X(run+100,D0)+'" y1="'+Y(0,D0)+'" y2="'+Y(0,D0)+'" stroke="var(--line)" stroke-width="1.5"/>';
   o+='<line x1="'+padX/2+'" x2="'+(W-padX/2)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>';
   const draw=(u,i,x,y0)=>{
-    const w=+u.w,h=+u.h,F=fronts(u);let g='';
-    g+='<rect x="'+X(x)+'" y="'+Y(y0+h)+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>';
+    const w=+u.w,h=+u.h,F=fronts(u),zf=is3?D0-(+u.d||0):0,xx=v=>X(v,zf),yy=v=>Y(v,zf);let g='';
+    g+=shell(x,y0,w,h,zf,D0);
+    g+='<rect x="'+xx(x)+'" y="'+yy(y0+h)+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>';
     let top=y0+h-1.5;
-    for(let d=0;d<F.k;d++){const yy=top-F.dfH;g+='<rect x="'+X(x+1.5)+'" y="'+Y(top)+'" width="'+F.Wf*k+'" height="'+Math.max(1,F.dfH*k)+'" fill="color-mix(in srgb,var(--ply) 22%,var(--card))" stroke="var(--ink)" stroke-width=".8"/><rect x="'+(X(x+w/2)-Math.min(14,w*k*.18))+'" y="'+(Y(top-F.dfH/2)-1.5)+'" width="'+Math.min(28,w*k*.36)+'" height="3" rx="1.5" fill="var(--ink)"/>';top=yy-3}
-    for(let d=0;d<F.n&&F.doorH>0;d++){const xx=x+1.5+d*(F.dw+3);g+='<rect x="'+X(xx)+'" y="'+Y(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="color-mix(in srgb,var(--ply) 22%,var(--card))" stroke="var(--ink)" stroke-width=".8"/>';
-      const hx=(F.n>1&&d%2===0)?xx+F.dw-40:xx+40,hy=u.type==='wall'?top-F.doorH+80:top-80;g+='<rect x="'+(X(hx)-1.5)+'" y="'+Y(hy)+'" width="3" height="'+Math.max(6,120*k)+'" rx="1.5" fill="var(--ink)"/>'}
-    if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const yy=y0+h*j/(sh+1);g+='<line x1="'+X(x)+'" x2="'+X(x+w)+'" y1="'+Y(yy)+'" y2="'+Y(yy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
+    for(let d=0;d<F.k;d++){const t2=top-F.dfH;g+='<rect x="'+xx(x+1.5)+'" y="'+yy(top)+'" width="'+F.Wf*k+'" height="'+Math.max(1,F.dfH*k)+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/><rect x="'+(xx(x+w/2)-Math.min(14,w*k*.18))+'" y="'+(yy(top-F.dfH/2)-1.5)+'" width="'+Math.min(28,w*k*.36)+'" height="3" rx="1.5" fill="var(--ink)"/>';top=t2-3}
+    for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
+      const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=u.type==='wall'?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,120*k)+'" rx="1.5" fill="var(--ink)"/>'}
+    if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const sy=y0+h*j/(sh+1);g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sy)+'" y2="'+yy(sy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
     return g;
   };
   let x=0;
-  floor.forEach(({u,i})=>{const leg=LEGS.includes(u.type)?100:0,w=+u.w;
-    if(leg)o+='<rect x="'+X(x+40)+'" y="'+Y(leg)+'" width="'+(w-80)*k+'" height="'+leg*k+'" fill="var(--ink)" opacity=".75"/>';
+  floor.forEach(({u,i})=>{const leg=LEGS.includes(u.type)?100:0,w=+u.w,d=+u.d||0,zf=is3?D0-d:0;
+    if(leg)o+='<rect x="'+X(x+40,zf+(is3?50:0))+'" y="'+Y(leg,zf+(is3?50:0))+'" width="'+(w-80)*k+'" height="'+leg*k+'" fill="var(--ink)" opacity=".75"/>';
     o+=draw(u,i,x,leg);
-    if(RAILS.includes(u.type))o+='<rect x="'+X(x)+'" y="'+Y(leg+(+u.h)+30)+'" width="'+w*k+'" height="'+30*k+'" fill="var(--ply)"/>';
+    if(RAILS.includes(u.type)){const yt=leg+(+u.h),zt=is3?zf-20:0;o+=shell(x,yt,w,30,zt,D0)+'<rect x="'+X(x,zt)+'" y="'+Y(yt+30,zt)+'" width="'+w*k+'" height="'+Math.max(2,30*k)+'" fill="var(--ply)" stroke="var(--ink)" stroke-width=".8"/>'}
     if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';
     x+=w});
   x=0;
-  wall.forEach(({u,i})=>{const w=+u.w;o+=draw(u,i,x,1450);if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';x+=w});
-  if(W>=520)o+='<text x="'+(W-10)+'" y="'+(gy+28)+'" text-anchor="end" font-size="12" fill="var(--mute)">Front view to scale · floor run '+fmt(runF)+' mm · wall run '+fmt(runW)+' mm</text>';
+  wall.forEach(({u,i})=>{const w=+u.w,zf=is3?D0-(+u.d||0):0;o+=draw(u,i,x,1450);if(w*k>26&&!is3)o+='<text x="'+X(x+w/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';x+=w});
+  if(W>=520)o+='<text x="'+(W-10)+'" y="'+(gy+28)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(is3?'3D view':'Front view')+' to scale · floor run '+fmt(runF)+' mm · wall run '+fmt(runW)+' mm</text>';
   s.innerHTML=o;
 }
 const ro=new ResizeObserver(()=>elevation());ro.observe($('#elev'));
 
 function renderUnits(){
   const p=P();$('#uTitle').textContent=p.name||'Units';
-  $('#uNote').textContent=p.units.length?'':'';
   if(!p.units.length){$('#ulist').innerHTML='<div class="empty">No units yet. Add one with the buttons above, or start from a ready-made set.</div>';return}
   const num=(u,k,l,mn=0)=>'<label>'+l+'<input type="number" inputmode="numeric" min="'+mn+'" data-k="'+k+'" value="'+esc(u[k])+'"></label>';
   $('#ulist').innerHTML=p.units.map((u,i)=>'<div class="u'+(+u.qty?'':' off')+'" data-id="'+esc(u.id)+'">'+
@@ -576,6 +586,7 @@ $('#ulist').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(b.dataset.a==='up'&&i>0)[p.units[i-1],p.units[i]]=[p.units[i],p.units[i-1]];
   changed(true)});
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);P().units.push(mkUnit(b.dataset.add));changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
+$('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
 $('#tplSel').innerHTML=Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').join('');
 $('#tplAdd').addEventListener('click',()=>{snap(true);const p=P();TPL[$('#tplSel').value].forEach(a=>p.units.push(fromTpl(a)));changed(true);toast('Added '+$('#tplSel').value)});
 
