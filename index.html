@@ -185,7 +185,7 @@ body.dragging-u{cursor:grabbing;user-select:none}
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Tall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
       <button type="button" role="menuitem" data-add="tall">Tall unit / pantry</button><button type="button" role="menuitem" data-add="cornerdt">Corner pantry, diagonal</button><button type="button" role="menuitem" data-add="bic">Built-in cupboard (BIC)</button><button type="button" role="menuitem" data-add="open">Open shelf</button></div></div>
     <div class="addm"><button type="button" class="addb gapb" aria-haspopup="true" aria-expanded="false">+ Appliance <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
-      <button type="button" role="menuitem" data-add="stove">Stove</button><button type="button" role="menuitem" data-add="fridge">Fridge</button><button type="button" role="menuitem" data-add="dw">Dishwasher</button><button type="button" role="menuitem" data-add="wm">Washing machine</button></div></div>
+      <button type="button" role="menuitem" data-add="stove">Stove</button><button type="button" role="menuitem" data-add="fridge">Fridge</button><button type="button" role="menuitem" data-add="dw">Dishwasher</button><button type="button" role="menuitem" data-add="wm">Washing machine</button><button type="button" role="menuitem" data-add="dry">Tumble dryer</button><button type="button" role="menuitem" data-add="mw">Microwave (built in, wall row)</button></div></div>
     <div class="tpl"><select id="tplSel" aria-label="Ready-made project"></select><button type="button" id="tplAdd">Add set</button></div>
   </div>
   <div class="ulist" id="ulist"></div>
@@ -433,9 +433,11 @@ const TYPES={
   stove:{n:'Stove space',w:600,h:900,d:600,doors:0,drawers:0,shelves:0,gap:1},
   fridge:{n:'Fridge space',w:700,h:1800,d:650,doors:0,drawers:0,shelves:0,gap:1},
   dw:{n:'Dishwasher space',w:600,h:820,d:560,doors:0,drawers:0,shelves:0,gap:1},
-  wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1}
+  wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1},
+  dry:{n:'Tumble dryer space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1},
+  mw:{n:'Microwave space',w:600,h:400,d:350,doors:0,drawers:0,shelves:0,gap:1}
 };
-const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerdt','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
+const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='mw'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerdt','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
 const SVN={power:'Plug',water:'Water',waste:'Waste'};
 // wall units hang from worktop height plus the project's gap (default 600 mm, so 850 + 600 = 1 450)
 let WY=1450,WTOP=850;
@@ -452,7 +454,7 @@ function svcMark(sv,cx,cy,k,label,dy=0){const t=sv.type;let g='';
   if(label)g+='<text x="'+(cx+Math.max(9,80*k)).toFixed(1)+'" y="'+(cy+4+dy).toFixed(1)+'" font-size="10" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">'+esc(label)+'</text>';
   return g}
 const oName=(L,i)=>{if(L[i].nm)return L[i].nm;const t=L[i].type;return (t==='door'?'Door ':'Window ')+(L.slice(0,i+1).filter(o=>o.type===t).length)};
-const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb','cornerd','cornerl','cornerdt'], WT=['base','drawer','vanity','cornerb','cornerd','cornerl','dw','wm'];
+const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb','cornerd','cornerl','cornerdt'], WT=['base','drawer','vanity','cornerb','cornerd','cornerl','dw','wm','dry'];
 const TPL={
   'Straight kitchen 2.4 m':[['base','Sink unit',800,720,560,1,2,0,0],['drawer','Drawer pack',400,720,560,1,0,3,0],['base','Base unit',600,720,560,2,1,0,1],['wall','Wall unit',800,720,300,1,2,0,2],['wall','Wall unit',600,720,300,2,1,0,2]],
   'L-kitchen 3.0 + 2.0 m':[['cornerb','Blind corner base',1000,720,560,1,1,0,1,0,'A'],['base','Sink unit',900,720,560,1,2,0,0,0,'A'],['drawer','Drawer pack',500,720,560,1,0,4,0,0,'A'],['base','Base unit',600,720,560,1,1,0,1,0,'A'],['cornerw','Blind corner wall',900,720,300,1,1,0,2,0,'A'],['wall','Wall unit',900,720,300,1,2,0,2,0,'A'],['wall','Wall unit',600,720,300,2,1,0,2,0,'A'],['base','Return base',800,720,560,1,2,0,1,0,'B'],['tall','Pantry',600,2100,560,1,2,0,5,0,'B'],['wall','Return wall unit',600,720,300,1,1,0,2,0,'B']],
@@ -785,7 +787,7 @@ function elevation(sv,W0,H0,force){
     if(u.type==='stove'){g+=r(x,h-25,w,25,Dk)+r(x+30,h-150,w-60,90,G);for(let j=0;j<4;j++)g+='<circle cx="'+xx(x+80+j*(w-160)/3)+'" cy="'+yy(h-105)+'" r="'+Math.max(1.5,15*k)+'" fill="var(--ink)"/>';g+=r(x+40,120,w-80,h-320,G)+r(x+90,200,w-180,h-470,'color-mix(in srgb,#5aa0ff 22%,'+Dk+')')+r(x+60,h-215,w-120,18,'var(--ink)')}
     else if(u.type==='fridge'){const sp=h*.38;g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sp)+'" y2="'+yy(sp)+'" stroke="var(--ink)" stroke-width="1"/>'+r(x+50,sp+60,18,Math.min(500,h-sp-120),'var(--ink)')+r(x+50,sp-260,18,200,'var(--ink)')}
     else if(u.type==='dw'){g+=r(x,h-110,w,110,Dk)+r(x+w/2-120,h-180,240,18,'var(--ink)')}
-    else if(u.type==='wm'){g+=r(x,h-120,w,120,Dk)+'<circle cx="'+xx(x+w/2)+'" cy="'+yy(h*.42)+'" r="'+Math.min(w,h)*.3*k+'" fill="color-mix(in srgb,#5aa0ff 18%,'+G+')" stroke="var(--ink)" stroke-width="1.5"/>'}
+    else if(u.type==='wm'||u.type==='dry'){g+=r(x,h-120,w,120,Dk)+'<circle cx="'+xx(x+w/2)+'" cy="'+yy(h*.42)+'" r="'+Math.min(w,h)*.3*k+'" fill="color-mix(in srgb,#5aa0ff 18%,'+G+')" stroke="var(--ink)" stroke-width="1.5"/>'}
     if(w*k>44&&!is3&&u.type==='fridge')g+='<text x="'+xx(x+w/2)+'" y="'+yy(h*.7)+'" text-anchor="middle" font-size="11" fill="var(--mute)">Fridge</text>';
     return g};
   const svcs=(p.services||[]).map((sv,si)=>({sv,nm:sName(p.services,si)}));
@@ -798,7 +800,7 @@ function elevation(sv,W0,H0,force){
     o+=draw(u,i,x,leg);
     if(RAILS.includes(u.type)){const yt=leg+(+u.h),zt=is3?zf-20:0;o+=shell(x,yt,w,30,zt,D0)+'<rect x="'+X(x,zt)+'" y="'+Y(yt+30,zt)+'" width="'+w*k+'" height="'+Math.max(2,30*k)+'" fill="var(--ply)" stroke="var(--ink)" stroke-width=".8"/>'}
     if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(is3?Y(0,zf)+14:gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60&&!(is3&&isL)?' · '+w:'')+'</text>'};
-  const drawW=({u,i,x})=>{const w=+u.w;o+=draw(u,i,x,WY);if(w*k>26&&!is3)o+='<text x="'+X(x+w/2)+'" y="'+(Y(WY+(+u.h))-5)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>'};
+  const drawW=({u,i,x})=>{const w=+u.w;o+=GAP(u.type)?(()=>{const h=+u.h,zf=is3?D0-(+u.d||0):0,xx=v=>X(v,zf),yy=v=>Y(v,zf),G='color-mix(in srgb,var(--mute) 20%,var(--card))',r=(a,b,c2,d2,fl)=>'<rect x="'+xx(a)+'" y="'+yy(b+d2)+'" width="'+Math.max(.5,c2*k)+'" height="'+Math.max(.5,d2*k)+'" fill="'+fl+'" stroke="var(--ink)" stroke-width=".8"/>';return shell(x,WY,w,h,zf,D0)+r(x,WY,w,h,G)+r(x+30,WY+40,w*.68,h-80,'color-mix(in srgb,#5aa0ff 22%,'+G+')')+r(x+w*.76,WY+60,w*.18,h-120,'color-mix(in srgb,var(--ink) 30%,'+G+')')})():draw(u,i,x,WY);if(w*k>26&&!is3)o+='<text x="'+X(x+w/2)+'" y="'+(Y(WY+(+u.h))-5)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>'};
   // paint left to right so nearer panels cover the side faces behind them
   floor.map(f=>({...f,f:1})).concat(wall.map(w=>({...w,f:0}))).sort((a,b)=>a.x-b.x||b.f-a.f).forEach(e=>e.f?drawF(e):drawW(e));
   if(isL&&!is3){fB.forEach(e=>drawF({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}));wB.forEach(e=>drawW({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}))}
