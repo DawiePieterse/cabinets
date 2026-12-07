@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c1a16">
+<meta name="theme-color" content="#0f2a6b">
 <meta name="description" content="Cutting lists, board layouts, hardware counts and VAT quotes for South African cabinet makers.">
 <title>Snylys Cabinet Quotes</title>
 <link rel="manifest" href="manifest.json">
@@ -14,12 +14,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool for a kasmaker in the workshop and at the client's kitchen table
-   IDEA a white melamine board with the cut plan pencilled on it, edging tape and a red marker
+   IDEA a blueprint-blue drawing board with the cut plan marked in red
    PICTURE live front elevation of the units, drawn to scale; sheet layouts on their own tab
-   COLOUR melamine white ground, workshop-black bar, plywood edge tone support, red marker accent
+   COLOUR white ground, deep blueprint-blue bar, bright blue support, signal red accent
    TYPE Barlow Condensed (stencil-ish workshop lettering) + Barlow
    LAYOUT black bar with project + live totals; tabs; working view under it; stacks on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14130f);--ink:light-dark(#1c1a16,#efeae0);--mute:light-dark(#6b655a,#a39b8c);--line:light-dark(#e3ddd2,#36312a);--panel:light-dark(#f6f3ec,#1d1b17);--ply:light-dark(#b98247,#d2a46c);--red:light-dark(#cf3527,#ff6a55);--bar:light-dark(#1c1a16,#0b0a08);--card:light-dark(#ffffff,#211f1a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2e,#e8ecf6);--mute:light-dark(#5d6680,#9aa3bd);--line:light-dark(#dde2ee,#2c3550);--panel:light-dark(#f1f4fa,#161c2d);--ply:light-dark(#1f4fd1,#6e93ff);--red:light-dark(#d7263d,#ff5d6c);--bar:light-dark(#0f2a6b,#0a1638);--card:light-dark(#ffffff,#1b2236)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -42,27 +42,27 @@ button:hover,.btn:hover{border-color:var(--ink)}
 <body>
 
 <style>
-.top{background:var(--bar);color:#f4efe6;position:sticky;top:0;z-index:5}
+.top{background:var(--bar);color:#ffffff;position:sticky;top:0;z-index:5}
 .top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding-block:10px}
 .brand{font:700 26px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
 .brand svg{width:28px;height:28px}
 .proj{display:flex;gap:6px;flex-wrap:wrap}
-.proj select{max-width:340px;background:#2b2822;border-color:#4a443a;color:#f4efe6}
-.top button{background:#2b2822;border-color:#4a443a;color:#f4efe6}
-.top button:hover{border-color:#f4efe6}
+.proj select{max-width:340px;background:#1a3a85;border-color:#3a5aa8;color:#ffffff}
+.top button{background:#1a3a85;border-color:#3a5aa8;color:#ffffff}
+.top button:hover{border-color:#ffffff}
 .figs{display:flex;gap:18px;flex-wrap:wrap}
 .figs div{display:grid}
 .figs b{font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
-.figs b.tot{color:#ff7a66}
-.figs span{font-size:13px;color:#b9b0a1}
-.top nav.tabs{display:flex;gap:2px;overflow-x:auto;border-top:1px solid #36312a;padding-block:0}
-.tabs a{flex:none;color:#cfc6b6;text-decoration:none;padding:10px 14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.figs b.tot{color:#ff6b7a}
+.figs span{font-size:13px;color:#b9c6ea}
+.top nav.tabs{display:flex;gap:2px;overflow-x:auto;border-top:1px solid #2a4590;padding-block:0}
+.tabs a{flex:none;color:#c9d4f2;text-decoration:none;padding:10px 14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .tabs a[aria-current=page]{color:#fff;border-color:var(--red)}
 @media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.proj select{max-width:none;flex:1 1 100%}.proj button{flex:1}.figs{grid-column:1/-1;order:3;gap:14px}.figs b{font-size:21px}.top{position:static}}
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="1" fill="#f4efe6"/><path d="M3 15h15M18 6v20M18 20h11" stroke="#cf3527" stroke-width="2"/><rect x="3" y="24.5" width="26" height="1.5" fill="#d2a46c"/></svg>Snylys</div>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="1" fill="#ffffff"/><path d="M3 15h15M18 6v20M18 20h11" stroke="#d7263d" stroke-width="2"/><rect x="3" y="24.5" width="26" height="1.5" fill="#4f7bff"/></svg>Snylys</div>
     <div class="proj">
       <select id="projSel" aria-label="Project"></select>
       <button id="projNew" type="button">New</button>
@@ -163,11 +163,11 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .fl{display:grid;gap:2px;font-size:13px;color:var(--mute)}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 8em auto;gap:6px}
-.paper{background:#fff;color:#1c1a16;border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,32px);box-shadow:0 1px 0 var(--line);font-size:15px}
-.paper h3{font-size:34px;color:#cf3527}
-.paper table td,.paper table th{border-color:#e3ddd2;color:#1c1a16}
+.paper{background:#fff;color:#141a2e;border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,32px);box-shadow:0 1px 0 var(--line);font-size:15px}
+.paper h3{font-size:34px;color:#d7263d}
+.paper table td,.paper table th{border-color:#dde2ee;color:#141a2e}
 .paper .tot td{border:0;padding:4px 10px}
-.paper .grand td{font-weight:700;font-size:18px;border-top:2px solid #1c1a16}
+.paper .grand td{font-weight:700;font-size:18px;border-top:2px solid #141a2e}
 .phead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .cost td:last-child{text-align:right}
 @media(max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}}
@@ -517,11 +517,11 @@ function renderQuote(){
     '<tr><td><b>Your cost</b></td><td class="num"><b>'+R(M.cost)+'</b></td></tr><tr><td>Markup '+S.rates.markup+'% (gross profit)</td><td class="num">'+R(M.profit)+'</td></tr></tbody></table>';
   const c=B(p.carcass),f=B(p.front),dep=M.total*(+S.deposit||0)/100;
   $('#paper').innerHTML='<div class="phead"><div><b style="font-size:18px">'+esc(S.biz)+'</b><br>'+[S.addr,S.phone,S.email,S.vatReg&&S.vatNo?'VAT no. '+S.vatNo:''].filter(Boolean).map(esc).join('<br>')+'</div>'+
-    '<div style="text-align:right"><h3>Quotation</h3>'+esc(p.quoteNo)+'<br>'+esc(nice(p.date))+'<br><span style="color:#6b655a">Valid until '+esc(nice(addDays(p.date||today(),+S.valid||14)))+'</span></div></div>'+
+    '<div style="text-align:right"><h3>Quotation</h3>'+esc(p.quoteNo)+'<br>'+esc(nice(p.date))+'<br><span style="color:#5d6680">Valid until '+esc(nice(addDays(p.date||today(),+S.valid||14)))+'</span></div></div>'+
     '<p style="margin:0 0 14px"><b>For:</b> '+esc(p.client||'Client')+(p.cphone?' · '+esc(p.cphone):'')+(p.site?'<br><b>Site:</b> '+esc(p.site):'')+'<br><b>Project:</b> '+esc(p.name)+'</p>'+
     '<div class="scroll"><table><thead><tr><th>#</th><th>Unit</th><th class="num">W × H × D mm</th><th class="num">Qty</th></tr></thead><tbody>'+
     p.units.filter(u=>+u.qty).map((u,i)=>'<tr><td>'+(p.units.indexOf(u)+1)+'</td><td>'+esc(unitDesc(u))+'</td><td class="num">'+esc(u.w+' × '+u.h+' × '+u.d)+'</td><td class="num">'+esc(u.qty)+'</td></tr>').join('')+'</tbody></table></div>'+
-    '<p style="font-size:14px;color:#6b655a">Carcasses in '+esc(c.name)+'; doors and drawer fronts in '+esc(f.name)+', edged all round.</p>'+
+    '<p style="font-size:14px;color:#5d6680">Carcasses in '+esc(c.name)+'; doors and drawer fronts in '+esc(f.name)+', edged all round.</p>'+
     '<table class="tot"><tbody>'+quoteLines().map(l=>'<tr><td>'+esc(l[0])+'</td><td class="num">'+R(l[1])+'</td></tr>').join('')+
     (S.vatReg?'<tr><td>Subtotal excl. VAT</td><td class="num">'+R(M.sub)+'</td></tr><tr><td>VAT '+S.vat+'%</td><td class="num">'+R(M.vat)+'</td></tr>':'')+
     '<tr class="grand"><td>Total'+(S.vatReg?' incl. VAT':'')+'</td><td class="num">'+R(M.total)+'</td></tr>'+(+S.deposit?'<tr><td>Deposit '+S.deposit+'%</td><td class="num">'+R(dep)+'</td></tr>':'')+'</tbody></table>'+
@@ -620,8 +620,8 @@ $('#pdfBtn').addEventListener('click',async()=>{const btn=$('#pdfBtn');btn.disab
   btn.disabled=false;btn.textContent='Download PDF'});
 function buildPdf(){
   const p=P(),M=C.money,t=s=>String(s??'').replace(/[  ]/g,' '),Rp=v=>t(R(v));
-  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,red=[207,53,39],ink=[28,26,22];
-  doc.setFillColor(...ink);doc.rect(0,0,W,4,'F');
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,red=[215,38,61],ink=[20,26,46],blue=[15,42,107];
+  doc.setFillColor(...blue);doc.rect(0,0,W,4,'F');doc.setFillColor(...red);doc.rect(0,4,W,1,'F');
   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...ink);doc.text(t(S.biz),15,18);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text([S.addr,S.phone,S.email,S.vatReg&&S.vatNo?'VAT no. '+S.vatNo:''].filter(Boolean).map(t),15,24);
   doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...red);doc.text('QUOTATION',W-15,20,{align:'right'});
@@ -630,8 +630,8 @@ function buildPdf(){
   if(p.site){y+=5;doc.setFont('helvetica','bold');doc.text('Site:',15,y);doc.setFont('helvetica','normal');doc.text(t(p.site),30,y)}
   y+=5;doc.setFont('helvetica','bold');doc.text('Project:',15,y);doc.setFont('helvetica','normal');doc.text(t(p.name),32,y);
   doc.autoTable({startY:y+6,head:[['#','Unit','W x H x D (mm)','Qty']],body:p.units.filter(u=>+u.qty).map(u=>[p.units.indexOf(u)+1,t(unitDesc(u)),u.w+' x '+u.h+' x '+u.d,u.qty]),
-    theme:'striped',headStyles:{fillColor:ink},styles:{fontSize:9,cellPadding:2},columnStyles:{0:{cellWidth:10},2:{halign:'right',cellWidth:38},3:{halign:'right',cellWidth:14}},margin:{left:15,right:15}});
-  y=doc.lastAutoTable.finalY+5;doc.setFontSize(8.5);doc.setTextColor(107,101,90);
+    theme:'striped',headStyles:{fillColor:blue},styles:{fontSize:9,cellPadding:2},columnStyles:{0:{cellWidth:10},2:{halign:'right',cellWidth:38},3:{halign:'right',cellWidth:14}},margin:{left:15,right:15}});
+  y=doc.lastAutoTable.finalY+5;doc.setFontSize(8.5);doc.setTextColor(93,102,128);
   doc.text(doc.splitTextToSize('Carcasses in '+t(B(p.carcass).name)+'; doors and drawer fronts in '+t(B(p.front).name)+', edged all round.',180),15,y);doc.setTextColor(...ink);
   const body=quoteLines().map(l=>[t(l[0]),Rp(l[1])]);
   if(S.vatReg){body.push(['Subtotal excl. VAT',Rp(M.sub)]);body.push(['VAT '+S.vat+'%',Rp(M.vat)])}
@@ -642,7 +642,7 @@ function buildPdf(){
   y=doc.lastAutoTable.finalY+8;doc.setFontSize(9);
   const tl=doc.splitTextToSize(t(S.terms),180);if(y+tl.length*4>280){doc.addPage();y=20}doc.text(tl,15,y);y+=tl.length*4+3;
   if(S.bank){const bl=doc.splitTextToSize('Banking details: '+t(S.bank),180);doc.text(bl,15,y)}
-  doc.setFontSize(8);doc.setTextColor(140,134,124);doc.text('Measurements to be confirmed on site before manufacture.',15,290);
+  doc.setFontSize(8);doc.setTextColor(130,138,160);doc.text('Measurements to be confirmed on site before manufacture.',15,290);
   return doc.output('blob');
 }
 
