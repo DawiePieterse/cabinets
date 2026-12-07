@@ -95,6 +95,14 @@ main section[hidden]{display:none}
 .stick.on{box-shadow:0 10px 12px -12px rgba(0,0,0,.45)}
 @media(max-width:600px){#elev{height:210px}}
 @media(max-height:620px){.stick{position:static}}
+.u.l{grid-template-columns:2.2em minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) repeat(8,minmax(0,1fr)) auto}
+.u.wb{border-left-color:var(--red)}
+@media(max-width:1400px){.u.l{grid-template-columns:repeat(4,minmax(0,1fr))}.u.l .no{grid-column:1/-1;line-height:1}.u.l .nm{grid-column:span 2}.u.l .act{grid-column:1/-1;justify-content:flex-end}}
+@media(max-width:600px){.u.l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lay{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lay select{width:auto}
+.lay label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.lay input{width:7em}
 .u.gap{border-left-style:dashed;border-left-color:var(--mute)}
 .gapb{border-style:dashed}
 .opn{background:var(--panel);border-radius:8px;padding:10px 12px;margin:12px 0 0;display:grid;gap:8px}
@@ -122,10 +130,10 @@ main section[hidden]{display:none}
 </style>
 <main>
 <section id="v-units" class="wrap">
-  <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div></div>
+  <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button><button type="button" data-v="plan" aria-pressed="false">Plan</button></div></div>
   <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div></div>
   <div id="warnBox"></div>
-  <div class="opn" id="opnBox"><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div></div>
+  <div class="opn" id="opnBox"><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div></div>
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
     <button type="button" data-add="drawer">+ Drawer pack</button>
@@ -322,6 +330,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
     <label class="fl">Client<input id="np_client" placeholder="optional"></label>
     <div class="wallpic"><svg id="npPic" aria-hidden="true"></svg></div>
     <div class="row2"><label class="fl">Back wall width (mm)<input id="np_w" type="number" inputmode="numeric" min="300" value="3000" required></label><label class="fl">Back wall height (mm)<input id="np_h" type="number" inputmode="numeric" min="300" value="2400" required></label></div>
+    <div class="row2"><label class="fl">Layout<select id="np_lay"><option value="S">Straight, one wall</option><option value="L">L-shape, return on the left</option></select></label><label class="fl" id="np_wbl">Return wall length (mm)<input id="np_wb" type="number" inputmode="numeric" value="2400"></label></div>
     <label class="fl">Start with<select id="np_tpl"></select></label>
     <div class="btns"><button type="button" id="npCancel">Cancel</button><button type="submit" class="pri">Create project</button></div>
   </form>
@@ -347,17 +356,19 @@ const TYPES={
   vanity:{n:'Vanity',h:700,d:460,doors:2,drawers:0,shelves:0},
   bic:{n:'BIC',h:2100,d:600,doors:2,drawers:0,shelves:4,rail:1},
   open:{n:'Open shelf',h:1800,d:300,doors:0,drawers:0,shelves:4},
+  cornerb:{n:'Blind corner base',w:1000,h:720,d:560,doors:1,drawers:0,shelves:1,blind:590},
+  cornerw:{n:'Blind corner wall',w:900,h:720,d:300,doors:1,drawers:0,shelves:2,blind:330},
   stove:{n:'Stove space',w:600,h:900,d:600,doors:0,drawers:0,shelves:0,gap:1},
   fridge:{n:'Fridge space',w:700,h:1800,d:650,doors:0,drawers:0,shelves:0,gap:1},
   dw:{n:'Dishwasher space',w:600,h:820,d:560,doors:0,drawers:0,shelves:0,gap:1},
   wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1}
 };
-const GAP=t=>!!(TYPES[t]&&TYPES[t].gap);
+const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw',CORNER=t=>t==='cornerb'||t==='cornerw';
 const oName=(L,i)=>{const t=L[i].type;return (t==='door'?'Door ':'Window ')+(L.slice(0,i+1).filter(o=>o.type===t).length)};
-const RAILS=['base','drawer','vanity'], LEGS=['base','drawer','tall','vanity'], WT=['base','drawer','vanity','dw','wm'];
+const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb'], WT=['base','drawer','vanity','cornerb','dw','wm'];
 const TPL={
   'Straight kitchen 2.4 m':[['base','Sink unit',800,720,560,1,2,0,0],['drawer','Drawer pack',400,720,560,1,0,3,0],['base','Base unit',600,720,560,2,1,0,1],['wall','Wall unit',800,720,300,1,2,0,2],['wall','Wall unit',600,720,300,2,1,0,2]],
-  'L-kitchen 3.0 + 2.0 m':[['base','Corner base',1000,720,560,1,1,0,1],['base','Sink unit',900,720,560,1,2,0,0],['drawer','Drawer pack',500,720,560,1,0,4,0],['base','Base unit',600,720,560,2,1,0,1],['base','Stove side',800,720,560,1,2,0,1],['tall','Pantry',600,2100,560,1,2,0,5],['wall','Wall unit',900,720,300,2,2,0,2],['wall','Wall unit',600,720,300,2,1,0,2]],
+  'L-kitchen 3.0 + 2.0 m':[['cornerb','Blind corner base',1000,720,560,1,1,0,1,0,'A'],['base','Sink unit',900,720,560,1,2,0,0,0,'A'],['drawer','Drawer pack',500,720,560,1,0,4,0,0,'A'],['base','Base unit',600,720,560,1,1,0,1,0,'A'],['cornerw','Blind corner wall',900,720,300,1,1,0,2,0,'A'],['wall','Wall unit',900,720,300,1,2,0,2,0,'A'],['wall','Wall unit',600,720,300,2,1,0,2,0,'A'],['base','Return base',800,720,560,1,2,0,1,0,'B'],['tall','Pantry',600,2100,560,1,2,0,5,0,'B'],['wall','Return wall unit',600,720,300,1,1,0,2,0,'B']],
   'Scullery 1.8 m':[['base','Scullery sink',900,720,560,1,2,0,0],['base','Washer surround',900,720,560,1,2,0,1],['wall','Wall unit',900,720,300,2,2,0,2]],
   'Pantry 600':[['tall','Pantry',600,2100,560,1,2,0,5]],
   'Double BIC 1.2 m':[['bic','BIC',1200,2100,600,1,2,0,4,1]],
@@ -369,8 +380,8 @@ const TPL={
   'Study bookcase 1.8 m':[['open','Bookcase',900,1800,300,2,0,0,4]],
   'Laundry 1.2 m':[['base','Laundry base',1200,720,560,1,2,0,1],['wall','Laundry wall',1200,720,300,1,2,0,2]]
 };
-const mkUnit=(type,o={})=>{const t=TYPES[type];return Object.assign({id:uid(),type,name:t.n,w:t.w||600,h:t.h,d:t.d,qty:1,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0},o)};
-const fromTpl=a=>mkUnit(a[0],{name:a[1],w:a[2],h:a[3],d:a[4],qty:a[5],doors:a[6],drawers:a[7],shelves:a[8],rail:a[9]||0});
+const mkUnit=(type,o={})=>{const t=TYPES[type];return Object.assign({id:uid(),type,name:t.n,blind:t.blind||0,wall:'A',w:t.w||600,h:t.h,d:t.d,qty:1,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0},o)};
+const fromTpl=a=>mkUnit(a[0],{name:a[1],w:a[2],h:a[3],d:a[4],qty:a[5],doors:a[6],drawers:a[7],shelves:a[8],rail:a[9]||0,wall:a[10]||'A'});
 
 const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@example.co.za',addr:'',vatNo:'',vatReg:true,vat:15,kerf:4,trim:10,edgeAllow:10,
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
@@ -378,7 +389,7 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
   hw:{hinge:21,runner:83,handle:18,leg:18,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
 const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Round leg, adjustable, H100 × Ø50 mm, black (Gelmar 3498)',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
-const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',wallW:0,wallH:0,openings:[],units:[],extras:[]});
+const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',layout:'S',wallBW:0,wallW:0,wallH:0,openings:[],units:[],extras:[]});
 function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
 
@@ -398,11 +409,11 @@ function snap(force){const n=Date.now();if(force||n-lastPush>1500){undo.push(JSO
 
 // ---------- geometry ----------
 function fronts(u){
-  const H=u.h-3,Wf=u.w-3;let n=+u.doors||0,k=+u.drawers||0;
-  if(u.type==='open')n=k=0;if(u.type==='wall')k=0;
+  const bl=CORNER(u.type)?Math.max(0,+u.blind||TYPES[u.type].blind):0,H=u.h-3,Wf=u.w-3-bl;let n=+u.doors||0,k=+u.drawers||0;
+  if(u.type==='open'||GAP(u.type))n=k=0;if(ISW(u.type)||CORNER(u.type))k=0;
   let dfH=0,doorH=0;
   if(k&&n){dfH=170;doorH=H-k*(dfH+3)}else if(k){dfH=(H-3*(k-1))/k}else if(n){doorH=H}
-  return {H,Wf,n,k,dfH,doorH,dw:n?(Wf-3*(n-1))/n:0};
+  return {H,Wf,n,k,dfH,doorH,dw:n?(Wf-3*(n-1))/n:0,off:bl};
 }
 function compute(p){
   const raw=[],warn=[],hw={hinge:0,runner:{},handle:0,leg:0,pin:0,hanger:0,rail:0,railEnd:0,screw:0};let nUnits=0;
@@ -425,6 +436,8 @@ function compute(p){
     if(F.k&&F.dfH<100)warn.push(nm+': drawer fronts under 100 mm high. Use fewer drawers.');
     if(F.k&&F.n&&F.doorH<250)warn.push(nm+': drawers leave only '+Math.round(F.doorH)+' mm for doors.');
     if(F.n&&F.dw>600)warn.push(nm+': doors are '+Math.round(F.dw)+' mm wide. Add a door.');
+    if(F.off>0)add('Blind panel',F.H,F.off-1.5,1,c,1);
+    if(F.off>0&&F.Wf<250)warn.push(nm+': only '+Math.round(F.Wf)+' mm left for the door beside the blind panel.');
     add('Drawer front',F.Wf,F.dfH,F.k,f,2,2);
     if(F.doorH>0)add('Door',F.doorH,F.dw,F.n,f,2,2,F.doorH<=900?2:F.doorH<=1600?3:4);
     hw.hinge+=F.n*(F.doorH<=900?2:F.doorH<=1600?3:4)*q;hw.handle+=(F.n+F.k)*q;
@@ -432,7 +445,7 @@ function compute(p){
       add('Drawer side',rl,bh,2*F.k,c,1);add('Drawer front/back',bw-2*t,bh,2*F.k,c,1);add('Drawer bottom',rl,bw,F.k,bk);
       hw.runner[rl]=(hw.runner[rl]||0)+F.k*q}
     if(LEGS.includes(u.type))hw.leg+=(w>900?6:4)*q;
-    if(u.type==='wall')hw.hanger+=2*q;
+    if(ISW(u.type))hw.hanger+=2*q;
     if(u.type==='bic'&&+u.rail){hw.rail+=((w-2*t-(sec-1)*t)/sec)/1000*q;hw.railEnd+=2*q}
     hw.screw+=(12+(sec>1?4:0)+F.k*8)*q;
   });
@@ -449,9 +462,11 @@ function compute(p){
     const edge=list.reduce((a,r)=>a+r.qty*(r.l*r.L+r.s*r.W),0)/1000*(1+(+S.edgeAllow||0)/100);
     return {b,list,nest,area,edge,n:nest.sheets.length,waste:nest.sheets.length?1-area/(nest.sheets.length*b.L*b.W):0};
   });
-  {const wW=+p.wallW||0,wH=+p.wallH||0,act=p.units.filter(u=>+u.qty>0),fr=act.filter(u=>u.type!=='wall').reduce((a,u)=>a+(+u.w)*Math.round(+u.qty),0),wr=placeUnits(p,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100).runW;
+  {const wW=+p.wallW||0,wH=+p.wallH||0,act=p.units.filter(u=>+u.qty>0),PL0=placeUnits(p,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),fr=PL0.runF,wr=PL0.runW,wB=+p.wallBW||0;
+   if(PL0.isL&&wB){if(PL0.runFB>wB)warn.push('Return wall: floor units reach '+fmt(PL0.runFB)+' mm from the corner, past the '+fmt(wB)+' mm wall.');if(PL0.runWB>wB)warn.push('Return wall: wall units reach '+fmt(PL0.runWB)+' mm from the corner, past the '+fmt(wB)+' mm wall.')}
+   if(PL0.isL&&!PL0.floor.some(o=>o.u.type==='cornerb')&&PL0.fB.length)warn.push('L-shape: start the back wall with a blind corner base so the corner is covered.');
    if(wW){if(fr>wW)warn.push('Floor units run '+fmt(fr)+' mm, wider than the '+fmt(wW)+' mm back wall.');if(wr>wW)warn.push('Wall units end at '+fmt(wr)+' mm (they skip over tall units), past the '+fmt(wW)+' mm back wall.')}
-   if(wH)act.forEach(u=>{const top=u.type==='wall'?1450+(+u.h):(LEGS.includes(u.type)?100:0)+(+u.h)+(WT.includes(u.type)?30:0);if(top>wH)warn.push((p.units.indexOf(u)+1)+'. '+(u.name||TYPES[u.type].n)+' reaches '+fmt(top)+' mm, higher than the '+fmt(wH)+' mm wall.')})}
+   if(wH)act.forEach(u=>{const top=ISW(u.type)?1450+(+u.h):(LEGS.includes(u.type)?100:0)+(+u.h)+(WT.includes(u.type)?30:0);if(top>wH)warn.push((p.units.indexOf(u)+1)+'. '+(u.name||TYPES[u.type].n)+' reaches '+fmt(top)+' mm, higher than the '+fmt(wH)+' mm wall.')})}
   {const PL=placeUnits(p,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),wW=+p.wallW||0;
    (p.openings||[]).forEach((o,oi)=>{const ox=+o.x||0,ow=+o.w||0,ob=o.type==='door'?0:+o.sill||0,ot=ob+(+o.h||0),on=oName(p.openings,oi).toLowerCase();
      if(wW&&ox+ow>wW)warn.push('The '+on+' runs past the end of the back wall.');
@@ -504,22 +519,62 @@ function renderFigs(){
 }
 // lay the run out: floor units left to right; wall units skip over anything on the floor that reaches above 1 450 mm
 function placeUnits(p,filter=u=>true){
-  const floor=[],wall=[];let x=0;
-  p.units.forEach((u,i)=>{if(!filter(u))return;for(let j=0;j<Math.max(0,Math.round(+u.qty||0));j++){if(u.type==='wall')wall.push({u,i});else{floor.push({u,i,x});x+=+u.w||0}}});
-  const runF=x,block=floor.filter(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)>1450).map(o=>[o.x,o.x+(+o.u.w||0)]);
-  x=0;wall.forEach(o=>{const w=+o.u.w||0;let moved=true;while(moved){moved=false;for(const b of block)if(x<b[1]&&x+w>b[0]){x=b[1];moved=true}}o.x=x;x+=w});
-  return {floor,wall,runF,runW:x};
+  const isL=p.layout==='L',floor=[],wall=[],fB=[],wB=[];let x=0;
+  p.units.forEach((u,i)=>{if(!filter(u))return;const onB=isL&&u.wall==='B';for(let j=0;j<Math.max(0,Math.round(+u.qty||0));j++){if(ISW(u.type))(onB?wB:wall).push({u,i});else if(onB)fB.push({u,i});else{floor.push({u,i,x});x+=+u.w||0}}});
+  const tall=o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)>1450,skip=(list,key,start,blocks)=>{let c=start;list.forEach(o=>{const w=+o.u.w||0;let moved=true;while(moved){moved=false;for(const b of blocks)if(c<b[1]&&c+w>b[0]){c=b[1];moved=true}}o[key]=c;c+=w});return c};
+  const runF=x,runW=skip(wall,'x',0,floor.filter(tall).map(o=>[o.x,o.x+(+o.u.w||0)]));
+  // return wall (left): positions measured from the back wall, starting past the back-run depth
+  let sb=floor.length?(+floor[0].u.d||560):560;fB.forEach(o=>{o.s=sb;sb+=+o.u.w||0});
+  const runWB=skip(wB,'s',wall.length?(+wall[0].u.d||300):300,fB.filter(tall).map(o=>[o.s,o.s+(+o.u.w||0)]));
+  return {isL,floor,wall,runF,runW,fB,wB,runFB:sb,runWB};
+}
+function planView(s,W,H,p,PL){
+  const wW=+p.wallW||0,isL=PL.isL,wBW=isL?+p.wallBW||0:0,T=110;
+  const all=PL.floor.map(e=>({...e,b:0,wl:0})).concat(PL.wall.map(e=>({...e,b:0,wl:1})),PL.fB.map(e=>({...e,b:1,wl:0})),PL.wB.map(e=>({...e,b:1,wl:1})));
+  const rc=(e,ext=0)=>{const w=+e.u.w,d=(+e.u.d||0)+ext;return e.b?[0,e.s,d,w]:[e.x,0,w,d]};
+  const doors=(p.openings||[]).filter(o=>o.type==='door');
+  const mx=Math.max(900,wW,PL.runF,PL.runW,...all.map(e=>{const r=rc(e);return r[0]+r[2]})),my=Math.max(900,wBW,...all.map(e=>{const r=rc(e,20);return r[1]+r[3]}),...doors.map(o=>+o.w||0));
+  const pad=28,k=Math.min((W-2*pad)/(mx+T+60),(H-2*pad-34)/(my+T+40)),ox=(W-(mx+T+60)*k)/2+(T+30)*k,oy=pad+20+(T+20)*k;
+  const X=v=>ox+v*k,Y=v=>oy+v*k,R=(a,b,c,d,fill,st,ex='')=>'<rect x="'+X(a).toFixed(1)+'" y="'+Y(b).toFixed(1)+'" width="'+Math.max(.5,c*k).toFixed(1)+'" height="'+Math.max(.5,d*k).toFixed(1)+'" fill="'+fill+'" stroke="'+st+'"'+ex+'/>';
+  const FC='color-mix(in srgb,var(--ply) 22%,var(--card))',G='color-mix(in srgb,var(--mute) 22%,var(--card))';
+  let o='';
+  // walls
+  o+=R(isL?-T:0,-T,(wW||mx)+(isL?T:0),T,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
+  if(isL)o+=R(-T,0,T,wBW||my,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
+  // openings
+  (p.openings||[]).forEach((op,oi)=>{const a=+op.x||0,w=+op.w||0;if(!w)return;
+    if(op.type==='door'){o+=R(a,-T,w,T,'var(--bg)','none')+'<path d="M'+X(a)+','+Y(0)+' L'+X(a)+','+Y(w)+' A'+(w*k)+','+(w*k)+' 0 0 0 '+X(a+w)+','+Y(0)+'" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 3"/><line x1="'+X(a)+'" y1="'+Y(0)+'" x2="'+X(a)+'" y2="'+Y(w)+'" stroke="var(--ink)" stroke-width="2"/>'}
+    else o+=R(a,-T*.75,w,T*.5,'color-mix(in srgb,#5aa0ff 45%,var(--card))','var(--ink)',' stroke-width=".8"');
+    if(w*k>40)o+='<text x="'+X(a+w/2)+'" y="'+(Y(-T)-5)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+oName(p.openings,oi)+'</text>'});
+  // worktops, floor units, wall units
+  all.filter(e=>!e.wl&&WT.includes(e.u.type)).forEach(e=>{const r=rc(e,20);o+=R(r[0],r[1],r[2],r[3],'color-mix(in srgb,var(--ply) 35%,var(--card))','var(--ink)',' stroke-width=".6"')});
+  all.filter(e=>!e.wl).forEach(e=>{const r=rc(e),gap=GAP(e.u.type);o+=R(r[0],r[1],r[2],r[3],WT.includes(e.u.type)?'none':(gap?G:FC),'var(--ink)',gap?' stroke-dasharray="4 3"':' stroke-width="1.2"');
+    // front edge
+    o+=e.b?'<line x1="'+X(r[2])+'" y1="'+Y(r[1]+8)+'" x2="'+X(r[2])+'" y2="'+Y(r[1]+r[3]-8)+'" stroke="var(--red)" stroke-width="2"/>':'<line x1="'+X(r[0]+8)+'" y1="'+Y(r[3])+'" x2="'+X(r[0]+r[2]-8)+'" y2="'+Y(r[3])+'" stroke="var(--red)" stroke-width="2"/>';
+    const lab=(e.i+1)+(gap?' '+TYPES[e.u.type].n.replace(' space',''):'');if(Math.min(r[2],r[3])*k>18)o+='<text x="'+X(r[0]+r[2]*(e.b?.62:.5))+'" y="'+(Y(r[1]+r[3]*(e.b?.5:.66))+4)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+esc(lab)+'</text>'});
+  all.filter(e=>e.wl).forEach(e=>{const r=rc(e);o+=R(r[0],r[1],r[2],r[3],'color-mix(in srgb,var(--ply) 8%,transparent)','var(--ply)',' stroke-width="1.4" stroke-dasharray="6 4"');
+    if(Math.min(r[2],r[3])*k>16)o+='<text x="'+X(r[0]+r[2]/2)+'" y="'+(Y(r[1]+r[3]/2)+4)+'" text-anchor="middle" font-size="11" fill="var(--ply)">'+(e.i+1)+'</text>'});
+  // dimensions
+  if(wW)o+='<text x="'+X(wW/2)+'" y="'+(Y(-T)-((p.openings||[]).length?22:6))+'" text-anchor="middle" font-size="12" fill="var(--mute)">Back wall '+fmt(wW)+' mm</text>';
+  if(isL&&wBW)o+='<text transform="translate('+(X(-T)-8)+','+Y(wBW/2)+') rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">Return wall '+fmt(wBW)+' mm</text>';
+  o+='<text x="'+(W-10)+'" y="'+(H-10)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(W<560?'Plan · dashed: wall units':'Plan from above · solid: floor units · dashed: wall units · red: fronts')+'</text>';
+  s.innerHTML=o;
 }
 function elevation(sv,W0,H0){
   const s=(sv&&sv.nodeType)?sv:$('#elevSvg'),W=W0||s.clientWidth,H=H0||s.clientHeight;if(!W||!H)return;
-  const p=P(),is3=st.view==='3d',PL=placeUnits(p),floor=PL.floor,wall=PL.wall;
-  $$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(is3?'3d':'front')));
-  if(!floor.length&&!wall.length&&!(+p.wallW&&+p.wallH)){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';return}
-  const wW=+p.wallW||0,wH=+p.wallH||0;
+  const p=P(),vw=st.view||'front',is3=vw==='3d',PL=placeUnits(p),floor=PL.floor,wall=PL.wall,fB=PL.fB,wB=PL.wB,isL=PL.isL;
+  $$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));
+  if(!floor.length&&!wall.length&&!fB.length&&!wB.length&&!(+p.wallW&&+p.wallH)){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';return}
+  if(vw==='plan'){planView(s,W,H,p,PL);return}
+  const wW=+p.wallW||0,wH=+p.wallH||0,wBW=isL?+p.wallBW||0:0;
   const runF=PL.runF,runW=PL.runW,run=Math.max(runF,runW,600,wW);
   const D0=Math.max(300,...floor.concat(wall).map(o=>+o.u.d||0))+(is3?20:0),cx=is3?.42:0,cy=is3?.26:0;
-  const topMax=Math.max(2300,...floor.map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)+30),...wall.map(o=>1450+(+o.u.h||0)),wH+60);
-  const padX=24,padT=18,padB=34,k=Math.min((W-2*padX)/(run+D0*cx),(H-padT-padB)/(topMax+D0*cy)),ox=(W-(run+D0*cx)*k)/2,gy=H-padB;
+  const topMax=Math.max(2300,...floor.concat(fB).map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)+30),...wall.concat(wB).map(o=>1450+(+o.u.h||0)),wH+60);
+  const endB=isL?Math.max(PL.runFB,PL.runWB,wBW,900):0,dBmax=Math.max(300,...fB.concat(wB).map(o=>+o.u.d||0))+20;
+  const pts=[[0,0,0],[run,0,0],[0,topMax,D0],[run,topMax,D0]];
+  if(isL){if(is3)pts.push([0,0,D0-endB],[dBmax,0,D0-endB],[0,topMax,D0-endB],[dBmax,topMax,D0-endB]);else pts.push([-endB-150,0,0],[-endB-150,topMax,0])}
+  const PX=q=>q[0]+q[2]*cx,PY=q=>q[1]+q[2]*cy,mnX=Math.min(...pts.map(PX)),mxX=Math.max(...pts.map(PX)),mnY=Math.min(...pts.map(PY)),mxY=Math.max(...pts.map(PY));
+  const padX=24,padT=isL&&!is3?30:18,padB=34,k=Math.min((W-2*padX)/(mxX-mnX),(H-padT-padB)/(mxY-mnY)),ox=(W-(mxX-mnX)*k)/2-mnX*k,gy=H-padB+mnY*k;
   const X=(v,z=0)=>ox+(v+z*cx)*k,Y=(v,z=0)=>gy-(v+z*cy)*k;let o='';
   const poly=(pts,fill,sw=1)=>'<polygon points="'+pts.map(q=>X(q[0],q[2]).toFixed(1)+','+Y(q[1],q[2]).toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="var(--ink)" stroke-width="'+sw+'" stroke-linejoin="round"/>';
   const TOPC='color-mix(in srgb,var(--ply) 10%,var(--card))',SIDEC='color-mix(in srgb,var(--ply) 38%,var(--card))',FRONTC='color-mix(in srgb,var(--ply) 22%,var(--card))';
@@ -527,6 +582,9 @@ function elevation(sv,W0,H0){
   const shell=(x,y0,w,h,zf,zb)=>is3?poly([[x,y0+h,zf],[x+w,y0+h,zf],[x+w,y0+h,zb],[x,y0+h,zb]],TOPC)+poly([[x+w,y0,zf],[x+w,y0+h,zf],[x+w,y0+h,zb],[x+w,y0,zb]],SIDEC):'';
   if(wW&&wH){o+='<polygon points="'+[[0,0],[wW,0],[wW,wH],[0,wH]].map(q=>X(q[0],D0).toFixed(1)+','+Y(q[1],D0).toFixed(1)).join(' ')+'" fill="var(--card)" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>';
 }
+  if(isL&&wBW&&wH){o+=is3?'<polygon points="'+[[0,0,D0],[0,0,D0-wBW],[0,wH,D0-wBW],[0,wH,D0]].map(q=>X(q[0],q[2]).toFixed(1)+','+Y(q[1],q[2]).toFixed(1)).join(' ')+'" fill="color-mix(in srgb,var(--ply) 5%,var(--card))" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>'
+    :'<rect x="'+X(-wBW)+'" y="'+Y(wH)+'" width="'+wBW*k+'" height="'+wH*k+'" fill="var(--card)" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>'}
+  if(isL&&!is3)o+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+(padT-6)+'" y2="'+gy+'" stroke="var(--red)" stroke-width="1" stroke-dasharray="3 4"/><text x="'+X(-endB/2)+'" y="16" text-anchor="middle" font-size="12" fill="var(--mute)">Wall B (left, unfolded)</text><text x="'+X(run/2)+'" y="16" text-anchor="middle" font-size="12" fill="var(--mute)">Wall A (back)</text>';
   const pb=(pts,fill,st='var(--ink)',sw=1)=>'<polygon points="'+pts.map(q=>X(q[0],D0).toFixed(1)+','+Y(q[1],D0).toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"/>';
   (p.openings||[]).forEach((op,oi)=>{const ox=+op.x||0,ow=+op.w||0,oh=+op.h||0,ob=op.type==='door'?0:+op.sill||0;if(!ow||!oh)return;
     const R4=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
@@ -535,16 +593,18 @@ function elevation(sv,W0,H0){
     else{o+=pb(R4(ox-30,ob-30,ox+ow+30,ob+oh+30),'var(--card)')+pb(R4(ox,ob,ox+ow,ob+oh),'color-mix(in srgb,#5aa0ff 28%,var(--card))');
       o+=pb(R4(ox+ow/2-10,ob,ox+ow/2+10,ob+oh),'var(--card)',"var(--ink)",.6);o+=pb(R4(ox-50,ob-50,ox+ow+50,ob-30),'var(--card)')}
     if(ow*k>40)o+='<text x="'+X(ox+ow/2,D0)+'" y="'+(Y(ob+oh,D0)+14)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+oName(p.openings,oi)+'</text>'});
-  if(is3)o+='<line x1="'+X(-100,D0)+'" x2="'+X(run+100,D0)+'" y1="'+Y(0,D0)+'" y2="'+Y(0,D0)+'" stroke="var(--line)" stroke-width="1.5"/>';
-  o+='<line x1="'+padX/2+'" x2="'+(W-padX/2)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>';
+  if(is3)o+='<line x1="'+X(isL?0:-100,D0)+'" x2="'+X(run+100,D0)+'" y1="'+Y(0,D0)+'" y2="'+Y(0,D0)+'" stroke="var(--line)" stroke-width="1.5"/>';
+  if(is3&&isL)o+='<line x1="'+X(0,D0)+'" x2="'+X(0,D0-endB)+'" y1="'+Y(0,D0)+'" y2="'+Y(0,D0-endB)+'" stroke="var(--line)" stroke-width="1.5"/>';
+  else o+='<line x1="'+padX/2+'" x2="'+(W-padX/2)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>';
   const draw=(u,i,x,y0)=>{
     const w=+u.w,h=+u.h,F=fronts(u),zf=is3?D0-(+u.d||0):0,xx=v=>X(v,zf),yy=v=>Y(v,zf);let g='';
     g+=shell(x,y0,w,h,zf,D0);
     g+='<rect x="'+xx(x)+'" y="'+yy(y0+h)+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>';
     let top=y0+h-1.5;
     for(let d=0;d<F.k;d++){const t2=top-F.dfH;g+='<rect x="'+xx(x+1.5)+'" y="'+yy(top)+'" width="'+F.Wf*k+'" height="'+Math.max(1,F.dfH*k)+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/><rect x="'+(xx(x+w/2)-Math.min(14,w*k*.18))+'" y="'+(yy(top-F.dfH/2)-1.5)+'" width="'+Math.min(28,w*k*.36)+'" height="3" rx="1.5" fill="var(--ink)"/>';top=t2-3}
-    for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
-      const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=u.type==='wall'?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>'}
+    if(F.off)g+='<rect x="'+xx(x+1.5)+'" y="'+yy(y0+h-1.5)+'" width="'+(F.off-1.5)*k+'" height="'+F.H*k+'" fill="'+TOPC+'" stroke="var(--ink)" stroke-width=".6"/>';
+    for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+F.off+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
+      const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=ISW(u.type)?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>'}
     if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const sy=y0+h*j/(sh+1);g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sy)+'" y2="'+yy(sy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
     return g;
   };
@@ -559,17 +619,34 @@ function elevation(sv,W0,H0){
     return g};
   const drawF=({u,i,x})=>{const leg=LEGS.includes(u.type)?100:0,w=+u.w,d=+u.d||0,zf=is3?D0-d:0;
     if(GAP(u.type)){o+=drawA(u,x);if(WT.includes(u.type)){const yt=+u.h,zt=is3?zf-20:0;o+=shell(x,yt,w,30,zt,D0)+'<rect x="'+X(x,zt)+'" y="'+Y(yt+30,zt)+'" width="'+w*k+'" height="'+Math.max(2,30*k)+'" fill="var(--ply)" stroke="var(--ink)" stroke-width=".8"/>'}
-      if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';return}
+      if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(is3?Y(0,zf)+14:gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';return}
     if(leg)o+='<rect x="'+X(x+40,zf+(is3?50:0))+'" y="'+Y(leg,zf+(is3?50:0))+'" width="'+(w-80)*k+'" height="'+leg*k+'" fill="var(--ink)" opacity=".75"/>';
     o+=draw(u,i,x,leg);
     if(RAILS.includes(u.type)){const yt=leg+(+u.h),zt=is3?zf-20:0;o+=shell(x,yt,w,30,zt,D0)+'<rect x="'+X(x,zt)+'" y="'+Y(yt+30,zt)+'" width="'+w*k+'" height="'+Math.max(2,30*k)+'" fill="var(--ply)" stroke="var(--ink)" stroke-width=".8"/>'}
-    if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>'};
+    if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(is3?Y(0,zf)+14:gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60&&!(is3&&isL)?' · '+w:'')+'</text>'};
   const drawW=({u,i,x})=>{const w=+u.w;o+=draw(u,i,x,1450);if(w*k>26&&!is3)o+='<text x="'+X(x+w/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>'};
   // paint left to right so nearer panels cover the side faces behind them
   floor.map(f=>({...f,f:1})).concat(wall.map(w=>({...w,f:0}))).sort((a,b)=>a.x-b.x||b.f-a.f).forEach(e=>e.f?drawF(e):drawW(e));
+  if(isL&&!is3){fB.forEach(e=>drawF({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}));wB.forEach(e=>drawW({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}))}
+  if(isL&&is3){
+    const drawB3=({u,i,s},wl)=>{const w=+u.w,h=+u.h,d=+u.d||0,gap=GAP(u.type),leg=wl?0:(LEGS.includes(u.type)?100:0),y0=wl?1450:leg,zb=D0-s,zf=D0-s-w,F=fronts(u);
+      const fq=(a1,y1,a2,y2,fill,sw=.8)=>poly([[d,y1,zb-a1],[d,y2,zb-a1],[d,y2,zb-a2],[d,y1,zb-a2]],fill,sw);
+      const ln=(y1,z1,y2,z2)=>'<line x1="'+X(d,z1).toFixed(1)+'" y1="'+Y(y1,z1).toFixed(1)+'" x2="'+X(d,z2).toFixed(1)+'" y2="'+Y(y2,z2).toFixed(1)+'" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>';
+      let g='';
+      if(leg)g+=poly([[d-50,0,zb-40],[d-50,leg,zb-40],[d-50,leg,zf+40],[d-50,0,zf+40]],'var(--ink)',.5);
+      g+=poly([[0,y0+h,zb],[d,y0+h,zb],[d,y0+h,zf],[0,y0+h,zf]],TOPC)+poly([[0,y0,zf],[d,y0,zf],[d,y0+h,zf],[0,y0+h,zf]],SIDEC)+fq(0,y0,w,y0+h,gap?'color-mix(in srgb,var(--mute) 20%,var(--card))':'var(--card)',1.2);
+      let top=y0+h-1.5;
+      if(F.off)g+=fq(1.5,y0+1.5,F.off,top,TOPC,.6);
+      for(let j=0;j<F.k;j++){g+=fq(1.5,top-F.dfH,1.5+F.Wf,top,FRONTC)+ln(top-F.dfH/2,zb-w/2+70,top-F.dfH/2,zb-w/2-70);top-=F.dfH+3}
+      for(let j=0;j<F.n&&F.doorH>0;j++){const a=F.off+1.5+j*(F.dw+3),ha=(F.n>1&&j%2===0)?a+F.dw-40:a+40,hy=wl?top-F.doorH+60:top-220;g+=fq(a,top-F.doorH,a+F.dw,top,FRONTC)+ln(hy,zb-ha,hy+140,zb-ha)}
+      if(!wl&&WT.includes(u.type)){const yt=y0+h,d2=d+20;g+=poly([[0,yt+30,zb],[d2,yt+30,zb],[d2,yt+30,zf],[0,yt+30,zf]],TOPC)+poly([[0,yt,zf],[d2,yt,zf],[d2,yt+30,zf],[0,yt+30,zf]],'var(--ply)',.8)+poly([[d2,yt,zb],[d2,yt+30,zb],[d2,yt+30,zf],[d2,yt,zf]],'var(--ply)',.8)}
+      if(!wl&&w*k>30)g+='<text x="'+X(d+60,zf+w/2)+'" y="'+(Y(0,zf+w/2)+14)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+'</text>';
+      o+=g};
+    fB.map(e=>({...e,f:1})).concat(wB.map(e=>({...e,f:0}))).sort((a,b)=>a.s-b.s||b.f-a.f).forEach(e=>drawB3(e,!e.f));
+  }
   const wallTxt=wW&&wH?'Back wall '+fmt(wW)+' × '+fmt(wH)+(runF<=wW?' · '+fmt(wW-runF)+' mm free':' · '+fmt(runF-wW)+' mm too wide'):'';
-  o+='<text x="'+(W-10)+'" y="'+(gy+28)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(W>=640?(is3?'3D view':'Front view')+' to scale · floor run '+fmt(runF)+' mm'+(wallTxt?' · '+wallTxt:''):wallTxt)+'</text>';
-  if(!floor.length&&!wall.length)o+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';
+  o+='<text x="'+(W-10)+'" y="'+(is3?14:gy+28)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(W>=640?(is3?'3D view':'Front view')+' to scale · floor run '+fmt(runF)+' mm'+(wallTxt?' · '+wallTxt:''):wallTxt)+'</text>';
+  if(!floor.length&&!wall.length&&!fB.length&&!wB.length)o+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';
   s.innerHTML=o;
 }
 const ro=new ResizeObserver(()=>elevation());ro.observe($('#elev'));
@@ -581,18 +658,19 @@ function renderUnits(){
   const p=P();$('#uTitle').textContent=p.name||'Units';['wallW','wallH'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=+p[k]||''});
   if(!p.units.length){$('#ulist').innerHTML='<div class="empty">No units yet. Add one with the buttons above, or start from a ready-made set.</div>';return}
   const num=(u,k,l,mn=0)=>'<label>'+l+'<input type="number" inputmode="numeric" min="'+mn+'" data-k="'+k+'" value="'+esc(u[k])+'"></label>';
-  $('#ulist').innerHTML=p.units.map((u,i)=>'<div class="u'+(+u.qty?'':' off')+(GAP(u.type)?' gap':'')+'" data-id="'+esc(u.id)+'">'+
+  $('#ulist').innerHTML=p.units.map((u,i)=>'<div class="u'+(+u.qty?'':' off')+(GAP(u.type)?' gap':'')+(p.layout==='L'?' l':'')+(u.wall==='B'&&p.layout==='L'?' wb':'')+'" data-id="'+esc(u.id)+'">'+
     '<div class="no">'+(i+1)+'</div>'+
     '<label class="nm">Name<input data-k="name" value="'+esc(u.name)+'"></label>'+
     '<label class="ty">Type<select data-k="type">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(k===u.type?' selected':'')+'>'+t.n+'</option>').join('')+'</select></label>'+
+    (p.layout==='L'?'<label>Wall<select data-k="wall"><option value="A"'+(u.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(u.wall==='B'?' selected':'')+'>B left</option></select></label>':'')+
     num(u,'w','Width',150)+num(u,'h','Height',150)+num(u,'d','Depth',100)+num(u,'qty','Qty')+
     (u.type==='open'||GAP(u.type)?'<span></span>':num(u,'doors','Doors'))+
-    (u.type==='open'||u.type==='wall'||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
+    (CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
     (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':'<span></span>')+
     '<div class="act"><button type="button" data-a="up" aria-label="Move up">↑</button><button type="button" data-a="dup">Copy</button><button type="button" data-a="del">Remove</button></div></div>').join('');
 }
-function renderOpenings(){const p=P(),L=p.openings||[];
+function renderOpenings(){const p=P(),L=p.openings||[];$('#layoutSel').value=p.layout==='L'?'L':'S';$('#wbLab').hidden=p.layout!=='L';if(document.activeElement!==$('#wallBW'))$('#wallBW').value=+p.wallBW||'';
   $('#opnList').innerHTML=L.length?L.map((o,i)=>'<div class="orow" data-i="'+i+'"><b>'+oName(L,i)+'</b>'+
     '<label>From left<input type="number" inputmode="numeric" data-o="x" value="'+esc(o.x)+'"></label><label>Width<input type="number" inputmode="numeric" data-o="w" value="'+esc(o.w)+'"></label><label>Height<input type="number" inputmode="numeric" data-o="h" value="'+esc(o.h)+'"></label>'+
     (o.type==='door'?'<span></span>':'<label>Sill height<input type="number" inputmode="numeric" data-o="sill" value="'+esc(o.sill)+'"></label>')+
@@ -638,7 +716,8 @@ function renderHw(){
 }
 function hwText(){return 'Hardware for '+P().name+'\n'+C.hwRows.map(r=>'- '+r.label+': '+fmt(r.qty,r.k==='rail'?1:0)).join('\n')+'\n'+C.mats.filter(x=>x.edge>0).map(x=>'- '+x.b.name+' edging: '+fmt(x.edge,1)+' m').join('\n')}
 
-function unitDesc(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
+function unitDesc(u){const pre=P().layout==='L'&&u.wall==='B'?'Return wall: ':'';return pre+unitDesc0(u)}
+function unitDesc0(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');if(CORNER(u.type))bits.push('blind panel');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
 function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d+n);return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())}
 const nice=ds=>{if(!ds)return'';const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})};
 function quoteLines(){const p=P(),M=C.money,L=[];
@@ -708,8 +787,9 @@ function xray(u,X,Y,k,x,y0){
   const bw=w-2*t-26;
   L.dr.forEach(dd=>{g+=R(x+t,dd.by+dd.bh/2-8,13,16,'rn')+R(x+w-t-13,dd.by+dd.bh/2-8,13,16,'rn')+R(x+t+13,dd.by,bw,dd.bh,'bx')+R(x+t+13,dd.by,t,dd.bh,'pn')+R(x+t+13+bw-t,dd.by,t,dd.bh,'pn')+R(x+t+13+t,dd.by,bw-2*t,3,'hb');
     g+=R(x+1.5,dd.fb,F.Wf,F.dfH,'fr')});
-  if(u.type==='wall')g+=R(x+t+5,y0+h-t-45,30,40,'rn')+R(x+w-t-35,y0+h-t-45,30,40,'rn');
-  for(let di=0;di<F.n&&F.doorH>0;di++){const dx=x+1.5+di*(F.dw+3),db=L.doorTop-F.doorH;g+=R(dx,db,F.dw,F.doorH,'fr');
+  if(ISW(u.type))g+=R(x+t+5,y0+h-t-45,30,40,'rn')+R(x+w-t-35,y0+h-t-45,30,40,'rn');
+  if(F.off)g+=R(x+1.5,L.doorTop-F.H+1.5,F.off-1.5,F.H,'pn');
+  for(let di=0;di<F.n&&F.doorH>0;di++){const dx=x+F.off+1.5+di*(F.dw+3),db=L.doorTop-F.doorH;g+=R(dx,db,F.dw,F.doorH,'fr');
     const hingeRight=!(F.n>1&&di%2===0),hcx=hingeRight?dx+F.dw-22.5:dx+22.5,nh=F.doorH<=900?2:F.doorH<=1600?3:4;
     for(let j=0;j<nh;j++){const hy=db+100+j*(F.doorH-200)/(nh-1);g+='<circle cx="'+X(hcx)+'" cy="'+Y(hy)+'" r="'+Math.max(2,17.5*k)+'" class="hg"/>'}}
   return g;
@@ -727,7 +807,7 @@ function sectionView(u,X,Y,k,x,y0){
   const rl=Math.min(550,Math.max(250,Math.floor((d-30)/50)*50));
   L.dr.forEach(dd=>{g+=R(x+3,dd.by,rl,dd.bh,'bx')+R(x+3,dd.by+dd.bh/2-6,rl,12,'rn')+R(x-ft-1,dd.fb,ft,F.dfH,'fs')});
   if(F.n&&F.doorH>0)g+=R(x-ft-1,L.doorTop-F.doorH,ft,F.doorH,'fs');
-  if(u.type==='wall')g+=R(x+d-35,y0+h-t-45,30,40,'rn');
+  if(ISW(u.type))g+=R(x+d-35,y0+h-t-45,30,40,'rn');
   return g;
 }
 function renderBuild(){
@@ -736,12 +816,16 @@ function renderBuild(){
   // overview
   const s=$('#xrAllSvg'),W=s.clientWidth,H=s.clientHeight;
   if(W&&H){const PL=placeUnits(p,u=>allU.includes(u)),floor=PL.floor,wall=PL.wall;
-    if(!floor.length&&!wall.length)s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="dm">No units yet</text>';
-    else{const wW=+p.wallW||0,wH=+p.wallH||0,run=Math.max(600,wW,PL.runF,PL.runW),top=Math.max(2300,wH+40,...floor.map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h)),...wall.map(o=>1450+(+o.u.h)));
-      const k=Math.min((W-40)/run,(H-46)/top),ox=(W-run*k)/2,gy=H-30,X=v=>ox+v*k,Y=v=>gy-v*k;
+    if(!floor.length&&!wall.length&&!PL.fB.length&&!PL.wB.length)s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="dm">No units yet</text>';
+    else{const wW=+p.wallW||0,wH=+p.wallH||0,run=Math.max(600,wW,PL.runF,PL.runW),wBW=PL.isL?+p.wallBW||0:0,endB=PL.isL?Math.max(PL.runFB,PL.runWB,wBW)+150:0,top=Math.max(2300,wH+40,...floor.concat(PL.fB).map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h)),...wall.concat(PL.wB).map(o=>1450+(+o.u.h)));
+      const k=Math.min((W-40)/(run+endB),(H-46)/top),ox=(W-(run+endB)*k)/2+endB*k,gy=H-30,X=v=>ox+v*k,Y=v=>gy-v*k;
       let o=(wW&&wH?'<rect x="'+X(0)+'" y="'+Y(wH)+'" width="'+wW*k+'" height="'+wH*k+'" fill="none" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>':'')+(p.openings||[]).map(op=>{const ob=op.type==='door'?0:+op.sill||0;return '<rect x="'+X(+op.x||0)+'" y="'+Y(ob+(+op.h||0))+'" width="'+(+op.w||0)*k+'" height="'+(+op.h||0)*k+'" fill="color-mix(in srgb,'+(op.type==='door'?'var(--ply) 10%':'#5aa0ff 18%')+',transparent)" stroke="var(--mute)" stroke-width="1"/>'}).join('')+'<line x1="10" x2="'+(W-10)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>',x=0;
       floor.forEach(({u,i,x})=>{const y0=LEGS.includes(u.type)?100:0;o+=xray(u,X,Y,k,x,y0);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
       wall.forEach(({u,i,x})=>{o+=xray(u,X,Y,k,x,1450);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
+      if(PL.isL){if(wBW&&wH)o+='<rect x="'+X(-wBW)+'" y="'+Y(wH)+'" width="'+wBW*k+'" height="'+wH*k+'" fill="none" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>';
+        o+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+gy+'" stroke="var(--red)" stroke-dasharray="3 4"/>';
+        PL.fB.forEach(({u,i,s:sb})=>{const x=-(sb+(+u.w)),y0=LEGS.includes(u.type)?100:0;o+=xray(u,X,Y,k,x,y0);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
+        PL.wB.forEach(({u,i,s:sb})=>{const x=-(sb+(+u.w));o+=xray(u,X,Y,k,x,1450);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'})}
       s.innerHTML=o}}
   // cards
   const box=$('#buildCards');
@@ -767,7 +851,8 @@ function renderBuild(){
     if(F.n||F.k)n.push('Fronts '+f.name+', full overlay, 3 mm gaps'+(F.n?', '+(F.doorH<=900?2:F.doorH<=1600?3:4)+' Star soft-close 110° hinges per door, 0 mm cam plate':'')+'.');
     if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
-    if(u.type==='wall')n.push('Hung on two wall cabinet hangers.');
+    if(ISW(u.type))n.push('Hung on two wall cabinet hangers.');
+    if(CORNER(u.type))n.push('Blind corner: '+(+u.blind||TYPES[u.type].blind)+' mm blind panel hidden behind the return run; the door opens past it.');
     card.querySelector('.nt').textContent=n.join(' ');
     card.querySelector('tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
   });
@@ -799,7 +884,7 @@ const fname=s=>(s||'project').replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\
 
 $('#ulist').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,card=el.closest('.u');if(!k||!card)return;
   const u=P().units.find(x=>x.id===card.dataset.id);if(!u)return;snap();
-  if(k==='type'){const t=TYPES[el.value];if(t.w)u.w=t.w;Object.assign(u,{type:el.value,h:t.h,d:t.d,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0});if(Object.values(TYPES).some(x=>x.n===u.name))u.name=t.n;changed(true);return}
+  if(k==='type'){const t=TYPES[el.value];if(t.w)u.w=t.w;u.blind=t.blind||0;Object.assign(u,{type:el.value,h:t.h,d:t.d,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0});if(Object.values(TYPES).some(x=>x.n===u.name))u.name=t.n;changed(true);return}
   u[k]=el.type==='checkbox'?(el.checked?1:0):el.type==='number'?(el.value===''?'':+el.value):el.value;
   if(k==='qty')card.classList.toggle('off',!+u.qty);
   if(k==='name')renderTop();
@@ -811,12 +896,14 @@ $('#ulist').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   changed(true)});
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);P().units.push(mkUnit(b.dataset.add));changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
 $('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
+$('#layoutSel').addEventListener('change',e=>{snap(true);const p=P();p.layout=e.target.value;if(p.layout==='L'&&!+p.wallBW)p.wallBW=2400;changed(true);toast(p.layout==='L'?'L-shape: set each unit to wall A or B':'Straight layout')});
+$('#wallBW').addEventListener('input',e=>{snap();P().wallBW=Math.max(0,+e.target.value||0);changed(false)});
 $('#opnWin').addEventListener('click',()=>{snap(true);const p=P();p.openings=p.openings||[];p.openings.push({type:'window',x:Math.max(0,Math.round(((+p.wallW||2400)-1200)/2)),w:1200,h:1000,sill:1100});changed(true)});
 $('#opnDoor').addEventListener('click',()=>{snap(true);const p=P();p.openings=p.openings||[];p.openings.push({type:'door',x:Math.max(0,(+p.wallW||2400)-813-100),w:813,h:2032,sill:0});changed(true)});
 $('#opnList').addEventListener('input',e=>{const r=e.target.closest('.orow');if(!r||!e.target.dataset.o)return;snap();P().openings[+r.dataset.i][e.target.dataset.o]=+e.target.value||0;changed(false)});
 $('#opnList').addEventListener('click',e=>{const b=e.target.closest('button[data-o=del]');if(!b)return;snap(true);P().openings.splice(+b.closest('.orow').dataset.i,1);changed(true)});
 $('#tplSel').innerHTML=Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').join('');
-$('#tplAdd').addEventListener('click',()=>{snap(true);const p=P();TPL[$('#tplSel').value].forEach(a=>p.units.push(fromTpl(a)));changed(true);toast('Added '+$('#tplSel').value)});
+$('#tplAdd').addEventListener('click',()=>{snap(true);const p=P(),T=TPL[$('#tplSel').value];if(T.some(a=>a[10]==='B')&&p.layout!=='L'){p.layout='L';if(!+p.wallBW)p.wallBW=2000}T.forEach(a=>p.units.push(fromTpl(a)));changed(true);toast('Added '+$('#tplSel').value)});
 
 $('#projSel').addEventListener('change',e=>{st.cur=e.target.value;changed(true)});
 const npPic=()=>{const sv=$('#npPic'),W=sv.clientWidth,H=sv.clientHeight,w=+$('#np_w').value||0,h=+$('#np_h').value||0;if(!W||!H||!w||!h){sv.innerHTML='';return}
@@ -824,13 +911,15 @@ const npPic=()=>{const sv=$('#npPic'),W=sv.clientWidth,H=sv.clientHeight,w=+$('#
   sv.innerHTML='<rect x="'+x0+'" y="'+y0+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ply)" stroke-width="2"/><line x1="'+(x0-10)+'" x2="'+(x0+w*k+10)+'" y1="'+(y0+h*k)+'" y2="'+(y0+h*k)+'" stroke="var(--ink)" stroke-width="2"/><text x="'+(W/2)+'" y="'+(y0-6)+'" text-anchor="middle" font-size="13" fill="var(--mute)">'+fmt(w)+' mm</text><text transform="translate('+(x0-8)+','+(H/2)+') rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">'+fmt(h)+' mm</text>'};
 $('#np_tpl').innerHTML='<option value="">Empty, no units</option>'+Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').join('');
 ['np_w','np_h'].forEach(id=>$('#'+id).addEventListener('input',npPic));
+$('#np_lay').addEventListener('change',e=>{$('#np_wbl').style.visibility=e.target.value==='L'?'visible':'hidden'});
 const npClose=()=>{$('#npModal').hidden=true;$('#projNew').focus()};
-$('#projNew').addEventListener('click',()=>{$('#np_name').value='Project '+(st.projects.length+1);$('#np_client').value='';$('#np_w').value=3000;$('#np_h').value=2400;$('#np_tpl').value='';$('#npModal').hidden=false;requestAnimationFrame(()=>{npPic();$('#np_name').select()})});
+$('#projNew').addEventListener('click',()=>{$('#np_name').value='Project '+(st.projects.length+1);$('#np_client').value='';$('#np_w').value=3000;$('#np_h').value=2400;$('#np_tpl').value='';$('#np_lay').value='S';$('#np_wbl').style.visibility='hidden';$('#npModal').hidden=false;requestAnimationFrame(()=>{npPic();$('#np_name').select()})});
 $('#npCancel').addEventListener('click',npClose);
 $('#npModal').addEventListener('click',e=>{if(e.target.id==='npModal')npClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#npModal').hidden)npClose()});
 $('#npForm').addEventListener('submit',e=>{e.preventDefault();snap(true);const p=newProject($('#np_name').value.trim()||'New project');p.client=$('#np_client').value.trim();p.wallW=Math.max(0,+$('#np_w').value||0);p.wallH=Math.max(0,+$('#np_h').value||0);
-  const t=$('#np_tpl').value;if(t&&TPL[t])p.units=TPL[t].map(fromTpl);
+  p.layout=$('#np_lay').value;p.wallBW=p.layout==='L'?Math.max(0,+$('#np_wb').value||0):0;
+  const t=$('#np_tpl').value;if(t&&TPL[t]){p.units=TPL[t].map(fromTpl);if(TPL[t].some(a=>a[10]==='B')&&p.layout!=='L'){p.layout='L';p.wallBW=p.wallBW||2000}}
   st.projects.push(p);st.cur=p.id;$('#npModal').hidden=true;changed(true);location.hash='#units';toast('Project created')});
 ['wallW','wallH'].forEach(k=>$('#'+k).addEventListener('input',e=>{snap();P()[k]=e.target.value===''?0:Math.max(0,+e.target.value);changed(false)}));
 $('#projDup').addEventListener('click',()=>{snap(true);const p=structuredClone(P());p.id=uid();p.name+=' (copy)';p.quoteNo=newProject().quoteNo;p.date=today();p.units.forEach(u=>u.id=uid());st.projects.push(p);st.cur=p.id;changed(true);toast('Project copied')});
