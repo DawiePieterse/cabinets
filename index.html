@@ -266,6 +266,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
     <div class="panel">
       <h3>Rates</h3>
       <div class="row2"><label class="fl">Edging supply &amp; apply (R/m)<input id="r_edge" type="number" step="0.5"></label><label class="fl">Cutting service (R/sheet)<input id="r_cut" type="number"></label></div>
+      <div class="row2"><label class="fl">Hinge cup drilling (R/cup)<input id="r_cup" type="number" step="0.5"></label><span></span></div>
       <div class="row2"><label class="fl">Assembly (R/unit)<input id="r_assy" type="number"></label><label class="fl">Installation (R/unit)<input id="r_inst" type="number"></label></div>
       <div class="row2"><label class="fl">Markup %<input id="r_markup" type="number"></label><label class="fl">Edging waste %<input id="s_edgeAllow" type="number"></label></div>
       <div class="row2"><label class="fl">Saw kerf (mm)<input id="s_kerf" type="number"></label><label class="fl">Sheet edge trim (mm)<input id="s_trim" type="number"></label></div>
@@ -355,7 +356,7 @@ const fromTpl=a=>mkUnit(a[0],{name:a[1],w:a[2],h:a[3],d:a[4],qty:a[5],doors:a[6]
 const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@example.co.za',addr:'',vatNo:'',vatReg:true,vat:15,kerf:4,trim:10,edgeAllow:10,
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
   boards:[{id:'c16',name:'16mm white melamine',t:16,L:2750,W:1830,price:780,grain:false},{id:'f16',name:'16mm woodgrain melamine',t:16,L:2750,W:1830,price:1150,grain:true},{id:'g16',name:'16mm gloss white MDF',t:16,L:2750,W:1830,price:1650,grain:false},{id:'hb3',name:'3mm white hardboard',t:3,L:2440,W:1220,price:210,grain:false}],
-  rates:{edge:9,cut:95,assy:320,inst:250,markup:35},
+  rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
   hw:{hinge:38,runner:165,handle:45,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
 const HWN={hinge:'Soft-close hinge, 35mm cup',runner:'Ball-bearing runner (pair)',handle:'Handle',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
 const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',wallW:0,wallH:0,units:[],extras:[]});
@@ -441,11 +442,11 @@ function compute(p){
   hp('handle',HWN.handle,hw.handle);hp('leg',HWN.leg,hw.leg);hp('pin',HWN.pin,hw.pin);hp('hanger',HWN.hanger,hw.hanger);
   hp('rail',HWN.rail,Math.ceil(hw.rail*10)/10);hp('railEnd',HWN.railEnd,hw.railEnd);hp('screw',HWN.screw,Math.ceil(hw.screw/50)*50);
   const boards=mats.reduce((a,x)=>a+x.n*(+x.b.price||0),0),sheets=mats.reduce((a,x)=>a+x.n,0),edgeM=mats.reduce((a,x)=>a+x.edge,0);
-  const cut=sheets*(+rt.cut||0),edgeC=edgeM*(+rt.edge||0),hwT=hwRows.reduce((a,r)=>a+r.tot,0),assy=nUnits*(+rt.assy||0),inst=nUnits*(+rt.inst||0);
-  const cost=boards+cut+edgeC+hwT+assy+inst;
-  const cab=(boards+cut+edgeC+assy)*mk,hwS=hwT*mk,instS=inst*mk,ext=p.extras.reduce((a,e)=>a+(+e.a||0),0);
+  const cups=rows.reduce((a,r)=>a+(r.cups||0)*r.qty,0),cupC=cups*(+rt.cup||0),cut=sheets*(+rt.cut||0),edgeC=edgeM*(+rt.edge||0),hwT=hwRows.reduce((a,r)=>a+r.tot,0),assy=nUnits*(+rt.assy||0),inst=nUnits*(+rt.inst||0);
+  const cost=boards+cut+edgeC+cupC+hwT+assy+inst;
+  const cab=(boards+cut+edgeC+cupC+assy)*mk,hwS=hwT*mk,instS=inst*mk,ext=p.extras.reduce((a,e)=>a+(+e.a||0),0);
   const sub=cab+hwS+instS+ext,vat=S.vatReg?sub*(+S.vat||0)/100:0;
-  return {raw,rows,mats,hwRows,warn,nUnits,sheets,edgeM,money:{boards,cut,edgeC,hwT,assy,inst,cost,cab,hwS,instS,ext,sub,vat,total:sub+vat,profit:cab+hwS+instS-cost}};
+  return {raw,rows,mats,hwRows,warn,nUnits,sheets,edgeM,money:{cups,cupC,boards,cut,edgeC,hwT,assy,inst,cost,cab,hwS,instS,ext,sub,vat,total:sub+vat,profit:cab+hwS+instS-cost}};
 }
 // guillotine packer, best short side fit; panel-saw friendly
 function pack(items,b){
@@ -593,7 +594,7 @@ function renderQuote(){
   ['name','client','cphone','site','quoteNo','date'].forEach(k=>{const el=$('#p_'+k);if(document.activeElement!==el)el.value=p[k]||''});
   ['carcass','front','back'].forEach(k=>{$('#p_'+k).innerHTML=S.boards.map(b=>'<option value="'+esc(b.id)+'"'+(b.id===p[k]?' selected':'')+'>'+esc(b.name)+'</option>').join('')});
   if(!$('#exList').contains(document.activeElement))$('#exList').innerHTML=p.extras.map((e,i)=>'<div class="ex" data-i="'+i+'"><input data-x="d" value="'+esc(e.d)+'" placeholder="Description" aria-label="Extra description"><input data-x="a" type="number" value="'+esc(e.a)+'" placeholder="R excl. VAT" aria-label="Extra amount"><button type="button" data-x="del" aria-label="Remove line">×</button></div>').join('');
-  const rows=[['Boards ('+C.sheets+' sheets)',M.boards],['Cutting service',M.cut],['Edging ('+fmt(C.edgeM,0)+' m)',M.edgeC],['Hardware',M.hwT],['Assembly ('+C.nUnits+' units)',M.assy],['Installation',M.inst]];
+  const rows=[['Boards ('+C.sheets+' sheets)',M.boards],['Cutting service',M.cut],['Edging ('+fmt(C.edgeM,0)+' m)',M.edgeC],['Hinge cups ('+M.cups+' × '+R(S.rates.cup)+')',M.cupC],['Hardware',M.hwT],['Assembly ('+C.nUnits+' units)',M.assy],['Installation',M.inst]];
   $('#costBox').innerHTML='<table class="cost"><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+R(r[1])+'</td></tr>').join('')+
     '<tr><td><b>Your cost</b></td><td class="num"><b>'+R(M.cost)+'</b></td></tr><tr><td>Markup '+S.rates.markup+'% (gross profit)</td><td class="num">'+R(M.profit)+'</td></tr></tbody></table>';
   const c=B(p.carcass),f=B(p.front),dep=M.total*(+S.deposit||0)/100;
@@ -617,7 +618,7 @@ function quoteText(){const p=P(),M=C.money;return S.biz+'\nQUOTATION '+p.quoteNo
 function renderSetup(){
   ['biz','phone','email','addr','vatNo','vat','bank','terms','valid','deposit','edgeAllow','kerf','trim'].forEach(k=>$('#s_'+k).value=S[k]??'');
   $('#s_vatReg').checked=!!S.vatReg;
-  ['edge','cut','assy','inst','markup'].forEach(k=>$('#r_'+k).value=S.rates[k]);
+  ['edge','cut','cup','assy','inst','markup'].forEach(k=>$('#r_'+k).value=S.rates[k]);
   $('#hwPrices').innerHTML=Object.keys(HWN).map(k=>'<label class="fl">'+HWN[k]+'<input type="number" step="0.1" data-hw="'+k+'" value="'+esc(S.hw[k])+'"></label>').join('');
   $('#boardRows').innerHTML=S.boards.map((b,i)=>'<tr data-i="'+i+'"><td><input data-b="name" value="'+esc(b.name)+'" style="min-width:12em"></td><td><input data-b="t" type="number" value="'+esc(b.t)+'" style="width:5em"></td><td><input data-b="L" type="number" value="'+esc(b.L)+'" style="width:6em"></td><td><input data-b="W" type="number" value="'+esc(b.W)+'" style="width:6em"></td><td><input data-b="price" type="number" value="'+esc(b.price)+'" style="width:7em"></td><td><input data-b="grain" type="checkbox"'+(b.grain?' checked':'')+' style="width:20px;min-height:20px" aria-label="Grain"></td><td><button type="button" data-b="del"'+(S.boards.length<2?' disabled':'')+'>Remove</button></td></tr>').join('');
 }
