@@ -7,6 +7,8 @@ A single-page PWA for South African cabinet makers and kitchen installers. Enter
 - **Hardware & edging** – hinges (2/3/4 by door height), runners by length, handles, legs, shelf pins, hangers, rails, confirmats; edging metres per colour with waste allowance.
 - **Quote** – your cost breakdown and markup, client quote with optional VAT (15%), deposit, terms and banking details. PDF download, copy as text, WhatsApp link.
 - **Projects** – multiple projects, copy, undo, 12 ready-made sets (kitchens, BICs, vanities, scullery, laundry, bookcase).
+- **Room** – back wall width and height, windows and doors on the wall, appliance spaces (stove, fridge, dishwasher, washer) with fit warnings.
+- **Drawings** – front and 3D views, see-through construction view, and the drawing on the PDF quote.
 
 Data stays in the browser (localStorage). Setup → Backup to move it between devices.
 
