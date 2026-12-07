@@ -357,8 +357,8 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
   boards:[{id:'c16',name:'16mm white melamine',t:16,L:2750,W:1830,price:780,grain:false},{id:'f16',name:'16mm woodgrain melamine',t:16,L:2750,W:1830,price:1150,grain:true},{id:'g16',name:'16mm gloss white MDF',t:16,L:2750,W:1830,price:1650,grain:false},{id:'hb3',name:'3mm white hardboard',t:3,L:2440,W:1220,price:210,grain:false}],
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
-  hw:{hinge:21,runner:83,handle:18,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
-const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
+  hw:{hinge:21,runner:83,handle:18,leg:18,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
+const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Round leg, adjustable, H100 × Ø50 mm, black (Gelmar 3498)',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
 const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',wallW:0,wallH:0,units:[],extras:[]});
 function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
@@ -367,7 +367,7 @@ let S, st;
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   d=d||window.claude?.hot?.data;
   if(!d||!Array.isArray(d.projects)||!d.projects.length){const p=sample();d={set:structuredClone(DEF_SET),projects:[p],cur:p.id}}
-  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;if(d.set.hw.runner===165)d.set.hw.runner=83;if(d.set.hw.handle===45)d.set.hw.handle=18;
+  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;if(d.set.hw.runner===165)d.set.hw.runner=83;if(d.set.hw.handle===45)d.set.hw.handle=18;if(d.set.hw.leg===14)d.set.hw.leg=18;
   st=d;S=d.set}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const P=()=>st.projects.find(p=>p.id===st.cur)||st.projects[0];
@@ -639,7 +639,7 @@ function xray(u,X,Y,k,x,y0){
   const L=lay(u,y0),{t,w,h,F}=L,d=+u.d;
   const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
   let g='';
-  if(LEGS.includes(u.type))g+=R(x+50,y0-100,40,100,'lg')+R(x+w-90,y0-100,40,100,'lg');
+  if(LEGS.includes(u.type))g+=R(x+45,y0-100,50,100,'lg')+R(x+w-95,y0-100,50,100,'lg');
   g+=R(x+t,y0+t,w-2*t,h-2*t,'sd');
   g+=R(x,y0,t,h,'pn')+R(x+w-t,y0,t,h,'pn')+R(x+t,y0,w-2*t,t,'pn')+R(x+t,y0+h-t,w-2*t,t,'pn');
   if(L.sec>1)g+=R(x+t+L.sw,y0+t,t,h-2*t,'pn');
@@ -658,7 +658,7 @@ function sectionView(u,X,Y,k,x,y0){
   const L=lay(u,y0),{t,h,F}=L,d=+u.d,ft=+B(P().front).t||16;
   const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
   let g='';
-  if(LEGS.includes(u.type))g+=R(x+40,y0-100,40,100,'lg')+R(x+d-110,y0-100,40,100,'lg');
+  if(LEGS.includes(u.type))g+=R(x+40,y0-100,50,100,'lg')+R(x+d-110,y0-100,50,100,'lg');
   g+=R(x,y0,d,h,'sd')+R(x,y0,d,t,'pn');
   RAILS.includes(u.type)?g+=R(x,y0+h-t,100,t,'pn')+R(x+d-100,y0+h-t,100,t,'pn'):g+=R(x,y0+h-t,d,t,'pn');
   g+=R(x+d,y0,3,h,'hb');
