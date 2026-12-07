@@ -776,7 +776,9 @@ function renderUnits(){
   const p=P();$('#uTitle').textContent=p.name||'Units';['wallW','wallH'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=+p[k]||''});
   if(!p.units.length){$('#ulist').innerHTML='<div class="empty">No units yet. Add one with the buttons above, or start from a ready-made set.</div>';return}
   const num=(u,k,l,mn=0)=>'<label>'+l+'<input type="number" inputmode="numeric" min="'+mn+'" data-k="'+k+'" value="'+esc(u[k])+'"></label>';
-  $('#ulist').innerHTML=p.units.map((u,i)=>'<div'+(p.room?' style="--wc:'+wcol(u.wall)+'"':'')+' class="u'+(p.room?' wc'+(+u.wall===curWall(p)?' cur':''):'')+(+u.qty?'':' off')+(GAP(u.type)?' gap':'')+(p.layout==='L'||p.room?' l':'')+(u.wall==='B'&&p.layout==='L'?' wb':'')+'" data-id="'+esc(u.id)+'">'+
+  const flt=p.room&&!p.listAll,cw0=p.room?curWall(p):0;
+  if(flt&&!p.units.some(u=>+u.wall===cw0)){$('#ulist').innerHTML='<div class="empty">No cabinets on wall '+(cw0+1)+' yet. Add them with the buttons above, or pick another wall.</div>';return}
+  $('#ulist').innerHTML=p.units.map((u,i)=>flt&&+u.wall!==cw0?'':'<div'+(p.room?' style="--wc:'+wcol(u.wall)+'"':'')+' class="u'+(p.room?' wc'+(+u.wall===curWall(p)?' cur':''):'')+(+u.qty?'':' off')+(GAP(u.type)?' gap':'')+(p.layout==='L'||p.room?' l':'')+(u.wall==='B'&&p.layout==='L'?' wb':'')+'" data-id="'+esc(u.id)+'">'+
     '<div class="no">'+(i+1)+(p.room?'<br><span class="wtag">W'+(+u.wall+1)+'</span>':'')+'</div>'+
     '<label class="nm">Name<input data-k="name" value="'+esc(u.name)+'"></label>'+
     '<label class="ty">Type<select data-k="type">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(k===u.type?' selected':'')+'>'+t.n+'</option>').join('')+'</select></label>'+
@@ -802,7 +804,7 @@ function renderServices(){const p=P(),L=p.services||[],isL=p.layout==='L'&&!p.ro
     '<span></span><button type="button" data-s="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">Add plug points, water points and waste pipes to see them on the drawings and get the back-panel cut-outs. Height is to the centre, from the floor.</span>'}
 function renderWallPick(){const p=P(),el=$('#wallPick'),ch=$('#wallChips');if(!p.room){el.hidden=true;ch.hidden=true;return}const c=roomCab(p.room),wl=roomWalls(roomPts(p.room)),cw=curWall(p);
   el.innerHTML=c.map((x,i)=>x.on?'<option value="'+i+'"'+(i===cw?' selected':'')+'>Wall '+(i+1)+' · '+fmt(wl[i].len)+'</option>':'').join('');el.hidden=false;el.title='New units go on this wall';el.style.borderColor=wcol(cw);el.style.borderWidth='2px';
-  ch.hidden=false;ch.innerHTML=c.map((x,i)=>x.on?'<button type="button" data-w="'+i+'" style="--wc:'+wcol(i)+'" aria-pressed="'+(i===cw)+'"><i></i>Wall '+(i+1)+' <span class="mute">'+p.units.filter(u=>+u.wall===i&&+u.qty>0).length+'</span></button>':'').join('')}
+  ch.hidden=false;ch.innerHTML=c.map((x,i)=>x.on?'<button type="button" data-w="'+i+'" style="--wc:'+wcol(i)+'" aria-pressed="'+(i===cw&&!p.listAll)+'"><i></i>Wall '+(i+1)+' <span class="mute">'+p.units.filter(u=>+u.wall===i&&+u.qty>0).length+'</span></button>':'').join('')+'<button type="button" data-w="all" style="--wc:var(--ink)" aria-pressed="'+!!p.listAll+'">All walls <span class="mute">'+p.units.filter(u=>+u.qty>0).length+'</span></button>'}
 function drawPlanTab(){const sv=$('#planSvg');if(!sv||$('#v-room').hidden)return;elevation(sv,0,0,'plan');$('#pTitle').textContent='Room · '+(P().name||'')}
 function renderWarn(){const h=C.warn.length?'<div class="warn"><b>Check these</b><br>'+C.warn.map(esc).join('<br>')+'</div>':'';$('#warnBox').innerHTML=h;$('#warnBox2').innerHTML=h}
 
@@ -1019,7 +1021,7 @@ const fname=s=>(s||'project').replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\
 $('#ulist').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,card=el.closest('.u');if(!k||!card)return;
   const u=P().units.find(x=>x.id===card.dataset.id);if(!u)return;snap();
   if(k==='type'){const t=TYPES[el.value];if(t.w)u.w=t.w;u.blind=t.blind||0;Object.assign(u,{type:el.value,h:t.h,d:t.d,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0});if(Object.values(TYPES).some(x=>x.n===u.name))u.name=t.n;changed(true);return}
-  if(k==='wall'&&P().room){u.wall=+el.value;changed(true);return}
+  if(k==='wall'&&P().room){u.wall=+el.value;changed(true);if(!P().listAll&&u.wall!==curWall(P()))toast((u.name||'Unit')+' moved to wall '+(u.wall+1));return}
   u[k]=el.type==='checkbox'?(el.checked?1:0):el.type==='number'?(el.value===''?'':+el.value):el.value;
   if(k==='qty')card.classList.toggle('off',!+u.qty);
   if(k==='name')renderTop();
@@ -1027,11 +1029,11 @@ $('#ulist').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,card=e
 $('#ulist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const p=P(),i=p.units.findIndex(x=>x.id===b.closest('.u').dataset.id);snap(true);
   if(b.dataset.a==='del'){p.units.splice(i,1);toast('Unit removed. Undo is at the top.')}
   if(b.dataset.a==='dup')p.units.splice(i+1,0,{...p.units[i],id:uid()});
-  if(b.dataset.a==='up'&&i>0)[p.units[i-1],p.units[i]]=[p.units[i],p.units[i-1]];
+  if(b.dataset.a==='up'){let j=i-1;if(p.room&&!p.listAll)while(j>=0&&+p.units[j].wall!==+p.units[i].wall)j--;if(j>=0)[p.units[j],p.units[i]]=[p.units[i],p.units[j]]}
   changed(true)});
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);const p=P(),nu=mkUnit(b.dataset.add);if(p.room)nu.wall=curWall(p);p.units.push(nu);changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
-$('#wallChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const p=P();p.viewWall=+b.dataset.w;applyRoom(p);changed(true);renderOpenings();renderServices()});
-$('#wallPick').addEventListener('change',e=>{const p=P();p.viewWall=+e.target.value;applyRoom(p);changed(true);renderOpenings();renderServices()});
+$('#wallChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const p=P();if(b.dataset.w==='all'){p.listAll=!p.listAll;changed(true);return}p.listAll=false;p.viewWall=+b.dataset.w;applyRoom(p);changed(true);renderOpenings();renderServices()});
+$('#wallPick').addEventListener('change',e=>{const p=P();p.viewWall=+e.target.value;p.listAll=false;applyRoom(p);changed(true);renderOpenings();renderServices()});
 $('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
 $('#roomEdit').addEventListener('click',()=>wzOpen('edit'));
 $('#opnList').addEventListener('focusin',e=>{if(P().room&&e.target.tagName==='INPUT'){e.target.blur();toast('Edit windows and doors in the room plan')}});
