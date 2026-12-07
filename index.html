@@ -135,6 +135,22 @@ main section[hidden]{display:none}
 .empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:8px}
 @media(max-width:1100px){.u{grid-template-columns:repeat(4,minmax(0,1fr))}.u .no{grid-column:1/-1;line-height:1}.u .nm{grid-column:span 2}.u .act{grid-column:1/-1;justify-content:flex-end}}
 @media(max-width:600px){.u{grid-template-columns:repeat(3,minmax(0,1fr))}.u .no{grid-column:1/-1;line-height:1}.u .nm{grid-column:1/-1}.u .ty{grid-column:span 3}.adds .tpl{margin-left:0;width:100%}.adds .tpl select{flex:1}}
+/* compact unit rows */
+.u{padding:8px 10px;gap:4px 6px}
+@media(min-width:901px){.u{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) repeat(7,minmax(50px,.7fr)) auto auto}.u.l{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) minmax(46px,.4fr) repeat(7,minmax(50px,.7fr)) auto auto}}
+.u input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.u input[type=number]::-webkit-inner-spin-button,.u input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.u label{font-size:12px;gap:1px}
+.u input,.u select{min-height:36px;padding:5px 7px;font-size:15px}
+.u label.ck{min-height:36px;font-size:14px}
+.u .no{font-size:20px;line-height:1.1;align-self:center;display:grid;justify-items:center;gap:2px;min-width:1.8em}
+.u .wtag{margin:0;font-size:11px;padding:0 6px}
+.u .act{align-self:end}
+.u .act button{min-height:36px;padding:4px 9px}
+.u .act svg{width:16px;height:16px;display:block}
+@media(max-width:1400px) and (min-width:901px){.u.l{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) minmax(44px,.4fr) repeat(7,minmax(46px,.7fr)) auto auto}.u.l .no,.u.l .nm,.u.l .act{grid-column:auto}.u.l .act{justify-content:flex-start}}
+@media(max-width:1100px) and (min-width:901px){.u{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) repeat(7,minmax(46px,.7fr)) auto auto}.u .no,.u .nm,.u .act{grid-column:auto}.u .act{justify-content:flex-start}}
+@media(max-width:900px){.u .no{display:flex;gap:8px;align-items:center;justify-items:start}}
 </style>
 <main>
 <section id="v-room" class="wrap" hidden>
@@ -782,13 +798,13 @@ function renderUnits(){
     '<div class="no">'+(i+1)+(p.room?'<br><span class="wtag">W'+(+u.wall+1)+'</span>':'')+'</div>'+
     '<label class="nm">Name<input data-k="name" value="'+esc(u.name)+'"></label>'+
     '<label class="ty">Type<select data-k="type">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(k===u.type?' selected':'')+'>'+t.n+'</option>').join('')+'</select></label>'+
-    (p.room?'<label>Wall<select data-k="wall">'+roomCab(p.room).map((c,j)=>c.on||+u.wall===j?'<option value="'+j+'"'+(+u.wall===j?' selected':'')+'>Wall '+(j+1)+'</option>':'').join('')+'</select></label>':p.layout==='L'?'<label>Wall<select data-k="wall"><option value="A"'+(u.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(u.wall==='B'?' selected':'')+'>B left</option></select></label>':'')+
+    (p.room?'<label>Wall<select data-k="wall">'+roomCab(p.room).map((c,j)=>c.on||+u.wall===j?'<option value="'+j+'"'+(+u.wall===j?' selected':'')+'>'+(j+1)+'</option>':'').join('')+'</select></label>':p.layout==='L'?'<label>Wall<select data-k="wall"><option value="A"'+(u.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(u.wall==='B'?' selected':'')+'>B left</option></select></label>':'')+
     num(u,'w','Width',150)+num(u,'h','Height',150)+num(u,'d','Depth',100)+num(u,'qty','Qty')+
     (u.type==='open'||GAP(u.type)?'<span></span>':num(u,'doors','Doors'))+
     (CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
     (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':'<span></span>')+
-    '<div class="act"><button type="button" data-a="up" aria-label="Move up">↑</button><button type="button" data-a="dup">Copy</button><button type="button" data-a="del">Remove</button></div></div>').join('');
+    '<div class="act"><button type="button" data-a="up" aria-label="Move up" title="Move up">↑</button><button type="button" data-a="dup" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button type="button" data-a="del" aria-label="Remove" title="Remove"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button></div></div>').join('');
 }
 function renderOpenings(){const p=P(),L=p.openings||[],hasR=!!p.room;
   ['wallW','wallH','layoutSel','wallBW','opnWin','opnDoor'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=hasR;el.title=hasR?'Set by the room plan':''}});
