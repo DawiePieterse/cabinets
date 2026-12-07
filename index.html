@@ -661,7 +661,7 @@ function planView(s,W,H,p,PL){
 }
 function elevation(sv,W0,H0,force){
   const s=(sv&&sv.nodeType)?sv:$('#elevSvg'),W=W0||s.clientWidth,H=H0||s.clientHeight;if(!W||!H)return;
-  const p0=P(),vw=force||st.view||'front';{const wp=$('#wallPick');if(wp&&!force&&(!sv||sv===$('#elevSvg')))wp.hidden=!p0.room||vw==='plan'}
+  const p0=P(),vw=force||st.view||'front';{const wp=$('#wallPick');if(wp&&!force&&(!sv||sv===$('#elevSvg')))wp.hidden=!p0.room}
   if(vw==='plan'&&p0.room){if(!force)$$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));planRoom(s,W,H,p0);return}
   const p=viewP(p0),is3=vw==='3d',PL=placeUnits(p),floor=PL.floor,wall=PL.wall,fB=PL.fB,wB=PL.wB,isL=PL.isL;
   if(!force)$$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));
@@ -788,7 +788,7 @@ function renderServices(){const p=P(),L=p.services||[],isL=p.layout==='L'&&!p.ro
     (cabS?'<label>Wall<select data-s="wall">'+cabS.map((c,j)=>c.on||+o.wall===j?'<option value="'+j+'"'+(+o.wall===j?' selected':'')+'>Wall '+(j+1)+'</option>':'').join('')+'</select></label>':isL?'<label>Wall<select data-s="wall"><option value="A"'+(o.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(o.wall==='B'?' selected':'')+'>B left</option></select></label>':'<span></span>')+
     '<span></span><button type="button" data-s="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">Add plug points, water points and waste pipes to see them on the drawings and get the back-panel cut-outs. Height is to the centre, from the floor.</span>'}
 function renderWallPick(){const p=P(),el=$('#wallPick');if(!p.room){el.hidden=true;return}const c=roomCab(p.room),wl=roomWalls(roomPts(p.room)),cw=curWall(p);
-  el.innerHTML=c.map((x,i)=>x.on?'<option value="'+i+'"'+(i===cw?' selected':'')+'>Wall '+(i+1)+' · '+fmt(wl[i].len)+'</option>':'').join('');el.hidden=(st.view||'front')==='plan'}
+  el.innerHTML=c.map((x,i)=>x.on?'<option value="'+i+'"'+(i===cw?' selected':'')+'>Wall '+(i+1)+' · '+fmt(wl[i].len)+'</option>':'').join('');el.hidden=false;el.title='New units go on this wall'}
 function drawPlanTab(){const sv=$('#planSvg');if(!sv||$('#v-room').hidden)return;elevation(sv,0,0,'plan');$('#pTitle').textContent='Room · '+(P().name||'')}
 function renderWarn(){const h=C.warn.length?'<div class="warn"><b>Check these</b><br>'+C.warn.map(esc).join('<br>')+'</div>':'';$('#warnBox').innerHTML=h;$('#warnBox2').innerHTML=h}
 
