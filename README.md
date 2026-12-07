@@ -1,4 +1,4 @@
-# Snylys – cabinet cut lists & quotes
+# Cabinets – cabinet cut lists & quotes
 
 A single-page PWA for South African cabinet makers and kitchen installers. Enter kitchen, BIC, vanity or shelving units and it works out:
 

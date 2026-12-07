@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f2a6b">
 <meta name="description" content="Cutting lists, board layouts, hardware counts and VAT quotes for South African cabinet makers.">
-<title>Snylys Cabinet Quotes</title>
+<title>Cabinets</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -62,7 +62,7 @@ button:hover,.btn:hover{border-color:var(--ink)}
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="1" fill="#ffffff"/><path d="M3 15h15M18 6v20M18 20h11" stroke="#d7263d" stroke-width="2"/><rect x="3" y="24.5" width="26" height="1.5" fill="#4f7bff"/></svg>Snylys</div>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="1" fill="#ffffff"/><path d="M3 15h15M18 6v20M18 20h11" stroke="#d7263d" stroke-width="2"/><rect x="3" y="24.5" width="26" height="1.5" fill="#4f7bff"/></svg>Cabinets</div>
     <div class="proj">
       <select id="projSel" aria-label="Project"></select>
       <button id="projNew" type="button">New</button>
@@ -736,8 +736,8 @@ $('#boardRows').addEventListener('click',e=>{const b=e.target.closest('button[da
   if(st.projects.some(p=>[p.carcass,p.front,p.back].includes(id))){toast('That board is used in a project. Change the project materials first.');return}
   snap(true);S.boards.splice(i,1);renderSetup();changed(false)});
 $('#boardAdd').addEventListener('click',()=>{snap(true);S.boards.push({id:uid(),name:'New board',t:16,L:2750,W:1830,price:900,grain:false});renderSetup();changed(false)});
-$('#bkDl').addEventListener('click',()=>saveFile('Snylys backup '+today()+'.json',JSON.stringify(st,null,1),'application/json'));
-$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.projects))throw 0;snap(true);st=d;load2();toast('Backup restored')}catch(x){toast('That file is not a Snylys backup')}e.target.value=''});
+$('#bkDl').addEventListener('click',()=>saveFile('Cabinets backup '+today()+'.json',JSON.stringify(st,null,1),'application/json'));
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.projects))throw 0;snap(true);st=d;load2();toast('Backup restored')}catch(x){toast('That file is not a Cabinets backup')}e.target.value=''});
 function load2(){st.set=Object.assign(structuredClone(DEF_SET),st.set);S=st.set;if(!st.projects.some(p=>p.id===st.cur))st.cur=st.projects[0].id;save();all()}
 
 $('#csvDl').addEventListener('click',()=>saveFile(fname(P().name)+' cutting list.csv',csv(),'text/csv'));
