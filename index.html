@@ -46,8 +46,9 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding-block:10px}
 .brand{font:700 26px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
 .brand svg{width:28px;height:28px}
-.proj{display:flex;gap:6px;flex-wrap:wrap}
-.proj select{max-width:340px;background:#1a3a85;border-color:#3a5aa8;color:#ffffff}
+.proj{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.proj button{flex:none}
+.proj select{flex:1 1 180px;min-width:160px;max-width:340px;background:#1a3a85;border-color:#3a5aa8;color:#ffffff}
 .top button{background:#1a3a85;border-color:#3a5aa8;color:#ffffff}
 .top button:hover{border-color:#ffffff}
 .figs{display:flex;gap:18px;flex-wrap:wrap}
@@ -58,7 +59,8 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .top nav.tabs{display:flex;gap:2px;overflow-x:auto;border-top:1px solid #2a4590;padding-block:0}
 .tabs a{flex:none;color:#c9d4f2;text-decoration:none;padding:10px 14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .tabs a[aria-current=page]{color:#fff;border-color:var(--red)}
-@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.proj select{max-width:none;flex:1 1 100%}.proj button{flex:1}.figs{grid-column:1/-1;order:3;gap:14px}.figs b{font-size:21px}.top{position:static}}
+@media(max-width:1180px) and (min-width:761px){.top .wrap{grid-template-columns:auto minmax(0,1fr)}.figs{grid-column:1/-1}}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.proj{flex-wrap:wrap}.proj select{max-width:none;flex:1 1 100%}.proj button{flex:1}.figs{grid-column:1/-1;order:3;gap:14px}.figs b{font-size:21px}.top{position:static}}
 </style>
 <header class="top">
   <div class="wrap">
