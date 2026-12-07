@@ -183,7 +183,7 @@ body.dragging-u{cursor:grabbing;user-select:none}
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Wall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
       <button type="button" role="menuitem" data-add="wall">Wall unit</button><button type="button" role="menuitem" data-add="cornerw">Corner wall, blind</button><button type="button" role="menuitem" data-add="cornerdw">Corner wall, diagonal</button><button type="button" role="menuitem" data-add="cornerlw">Corner wall, L-shaped</button></div></div>
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Tall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
-      <button type="button" role="menuitem" data-add="tall">Tall unit / pantry</button><button type="button" role="menuitem" data-add="bic">Built-in cupboard (BIC)</button><button type="button" role="menuitem" data-add="open">Open shelf</button></div></div>
+      <button type="button" role="menuitem" data-add="tall">Tall unit / pantry</button><button type="button" role="menuitem" data-add="cornerdt">Corner pantry, diagonal</button><button type="button" role="menuitem" data-add="bic">Built-in cupboard (BIC)</button><button type="button" role="menuitem" data-add="open">Open shelf</button></div></div>
     <div class="addm"><button type="button" class="addb gapb" aria-haspopup="true" aria-expanded="false">+ Appliance <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
       <button type="button" role="menuitem" data-add="stove">Stove</button><button type="button" role="menuitem" data-add="fridge">Fridge</button><button type="button" role="menuitem" data-add="dw">Dishwasher</button><button type="button" role="menuitem" data-add="wm">Washing machine</button></div></div>
     <div class="tpl"><select id="tplSel" aria-label="Ready-made project"></select><button type="button" id="tplAdd">Add set</button></div>
@@ -427,6 +427,7 @@ const TYPES={
   cornerw:{n:'Blind corner wall',w:900,h:720,d:300,doors:1,drawers:0,shelves:2,blind:330},
   cornerd:{n:'Diagonal corner base',w:900,h:720,d:560,doors:1,drawers:0,shelves:1,ret:50},
   cornerdw:{n:'Diagonal corner wall',w:600,h:720,d:300,doors:1,drawers:0,shelves:2,ret:50},
+  cornerdt:{n:'Corner pantry, diagonal',w:900,h:2100,d:560,doors:1,drawers:0,shelves:5,ret:50},
   cornerl:{n:'L-shaped corner base',w:900,h:720,d:560,doors:2,drawers:0,shelves:1},
   cornerlw:{n:'L-shaped corner wall',w:600,h:720,d:300,doors:2,drawers:0,shelves:2},
   stove:{n:'Stove space',w:600,h:900,d:600,doors:0,drawers:0,shelves:0,gap:1},
@@ -434,7 +435,7 @@ const TYPES={
   dw:{n:'Dishwasher space',w:600,h:820,d:560,doors:0,drawers:0,shelves:0,gap:1},
   wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1}
 };
-const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
+const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerdt','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
 const SVN={power:'Plug',water:'Water',waste:'Waste'};
 // wall units hang from worktop height plus the project's gap (default 600 mm, so 850 + 600 = 1 450)
 let WY=1450,WTOP=850;
@@ -451,7 +452,7 @@ function svcMark(sv,cx,cy,k,label,dy=0){const t=sv.type;let g='';
   if(label)g+='<text x="'+(cx+Math.max(9,80*k)).toFixed(1)+'" y="'+(cy+4+dy).toFixed(1)+'" font-size="10" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">'+esc(label)+'</text>';
   return g}
 const oName=(L,i)=>{if(L[i].nm)return L[i].nm;const t=L[i].type;return (t==='door'?'Door ':'Window ')+(L.slice(0,i+1).filter(o=>o.type===t).length)};
-const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb','cornerd','cornerl'], WT=['base','drawer','vanity','cornerb','cornerd','cornerl','dw','wm'];
+const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb','cornerd','cornerl','cornerdt'], WT=['base','drawer','vanity','cornerb','cornerd','cornerl','dw','wm'];
 const TPL={
   'Straight kitchen 2.4 m':[['base','Sink unit',800,720,560,1,2,0,0],['drawer','Drawer pack',400,720,560,1,0,3,0],['base','Base unit',600,720,560,2,1,0,1],['wall','Wall unit',800,720,300,1,2,0,2],['wall','Wall unit',600,720,300,2,1,0,2]],
   'L-kitchen 3.0 + 2.0 m':[['cornerb','Blind corner base',1000,720,560,1,1,0,1,0,'A'],['base','Sink unit',900,720,560,1,2,0,0,0,'A'],['drawer','Drawer pack',500,720,560,1,0,4,0,0,'A'],['base','Base unit',600,720,560,1,1,0,1,0,'A'],['cornerw','Blind corner wall',900,720,300,1,1,0,2,0,'A'],['wall','Wall unit',900,720,300,1,2,0,2,0,'A'],['wall','Wall unit',600,720,300,2,1,0,2,0,'A'],['base','Return base',800,720,560,1,2,0,1,0,'B'],['tall','Pantry',600,2100,560,1,2,0,5,0,'B'],['wall','Return wall unit',600,720,300,1,1,0,2,0,'B']],
@@ -641,6 +642,7 @@ function placeUnits(p,filter=u=>true){
     // starting from the right corner: leave room for the next wall's run, which keeps that corner
     const owns=c[nx]&&c[nx].on&&c[nx].align!=='R'&&cornerOK(r,nx),first=wf=>{const u=p.units.find(u2=>mine(u2,nx)&&+u2.qty>0&&ISW(u2.type)===wf);return u?spanD(u):0};
     const R=c[wi]&&c[wi].align==='R';let sF=R&&owns?first(false):0,sW=R&&owns?first(true):0;
+    if(R&&owns){const fu=p.units.find(u2=>mine(u2,nx)&&+u2.qty>0&&!ISW(u2.type));if(fu&&(LEGS.includes(fu.type)?100:0)+(+fu.h||0)>WY)sW=Math.max(sW,spanD(fu))}
     // starting from the left corner: if the previous wall's run already reaches this corner, start past its depth
     const pv=(wi-1+n)%n;if(!R&&c[pv]&&c[pv].on&&c[pv].align!=='R'&&cornerOK(r,wi)){
       const on=(w2,wf)=>p.units.filter(u2=>mine(u2,w2)&&+u2.qty>0&&ISW(u2.type)===wf),run=us=>us.reduce((a,u2)=>a+(+u2.w||0)*Math.round(+u2.qty),0),lenP=wl[pv].len;
