@@ -357,8 +357,8 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
   boards:[{id:'c16',name:'16mm white melamine',t:16,L:2750,W:1830,price:780,grain:false},{id:'f16',name:'16mm woodgrain melamine',t:16,L:2750,W:1830,price:1150,grain:true},{id:'g16',name:'16mm gloss white MDF',t:16,L:2750,W:1830,price:1650,grain:false},{id:'hb3',name:'3mm white hardboard',t:3,L:2440,W:1220,price:210,grain:false}],
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
-  hw:{hinge:21,runner:165,handle:45,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
-const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Ball-bearing runner (pair)',handle:'Handle',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
+  hw:{hinge:21,runner:83,handle:45,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
+const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Handle',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
 const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',wallW:0,wallH:0,units:[],extras:[]});
 function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
@@ -367,7 +367,7 @@ let S, st;
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   d=d||window.claude?.hot?.data;
   if(!d||!Array.isArray(d.projects)||!d.projects.length){const p=sample();d={set:structuredClone(DEF_SET),projects:[p],cur:p.id}}
-  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;
+  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;if(d.set.hw.runner===165)d.set.hw.runner=83;
   st=d;S=d.set}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const P=()=>st.projects.find(p=>p.id===st.cur)||st.projects[0];
@@ -438,7 +438,7 @@ function compute(p){
   const hwRows=[];
   const hp=(k,label,qty)=>{if(qty>0)hwRows.push({k,label,qty,price:+H[k]||0,tot:qty*(+H[k]||0)})};
   hp('hinge',HWN.hinge,hw.hinge);
-  Object.keys(hw.runner).sort((a,b)=>a-b).forEach(l=>hp('runner','Ball-bearing runner '+l+'mm (pair)',hw.runner[l]));
+  Object.keys(hw.runner).sort((a,b)=>a-b).forEach(l=>hp('runner','Soft-close ball-bearing runner H45, '+l+' mm (pair)'+(+l===500?' (Gelmar 7018)':''),hw.runner[l]));
   hp('handle',HWN.handle,hw.handle);hp('leg',HWN.leg,hw.leg);hp('pin',HWN.pin,hw.pin);hp('hanger',HWN.hanger,hw.hanger);
   hp('rail',HWN.rail,Math.ceil(hw.rail*10)/10);hp('railEnd',HWN.railEnd,hw.railEnd);hp('screw',HWN.screw,Math.ceil(hw.screw/50)*50);
   const boards=mats.reduce((a,x)=>a+x.n*(+x.b.price||0),0),sheets=mats.reduce((a,x)=>a+x.n,0),edgeM=mats.reduce((a,x)=>a+x.edge,0);
@@ -705,7 +705,7 @@ function renderBuild(){
       sv.innerHTML=o;sv.setAttribute('aria-label','See-through front and side section of '+(u.name||'unit'))}
     const n=[];n.push('Carcass '+c.name+(RAILS.includes(u.type)?', two 100 mm top rails':', full top')+', confirmat-screwed; back '+bk.name+' pinned on.');
     if(F.n||F.k)n.push('Fronts '+f.name+', full overlay, 3 mm gaps'+(F.n?', '+(F.doorH<=900?2:F.doorH<=1600?3:4)+' Star soft-close 110° hinges per door, 0 mm cam plate':'')+'.');
-    if(F.k)n.push('Drawer boxes 16 mm with '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm ball-bearing runners, 13 mm each side.');
+    if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
     if(u.type==='wall')n.push('Hung on two wall cabinet hangers.');
     card.querySelector('.nt').textContent=n.join(' ');
