@@ -142,7 +142,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <section id="v-cutlist" class="wrap" hidden>
   <div class="head"><h2>Cutting list</h2><div class="tools"><button type="button" id="csvDl">Download CSV</button><button type="button" id="csvCopy">Copy CSV</button></div></div>
-  <p class="mute" style="margin:0">Sizes in mm, finished size (edging included in the size). L = first dimension; grain runs along L on grained boards. Merged across units for the board supplier. Hinge cups for the Star full-overlay 110° hinge (Gelmar 211): 35 mm diameter, 11.3 mm deep, screw holes 45 mm apart and 9.5 mm from the cup centre, cup centre about 22.5 mm from the hinge edge (check against the hinge template). Top and bottom cups 100 mm from the door ends, others evenly between.</p>
+  <p class="mute" style="margin:0">Sizes in mm, finished size (edging included in the size). L = first dimension; grain runs along L on grained boards. Merged across units for the board supplier. Hinge cups for the Star full-overlay 110° hinge (Gelmar 211): 35 mm diameter, 11.3 mm deep, screw holes 45 mm apart and 9.5 mm from the cup centre, cup centre about 22.5 mm from the hinge edge (check against the hinge template). Top and bottom cups 100 mm from the door ends, others evenly between. Handles: two holes per door or drawer front at 128 mm centres (Ashton 128 mm).</p>
   <div id="cutBox"></div>
 </section>
 
@@ -357,8 +357,8 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
   boards:[{id:'c16',name:'16mm white melamine',t:16,L:2750,W:1830,price:780,grain:false},{id:'f16',name:'16mm woodgrain melamine',t:16,L:2750,W:1830,price:1150,grain:true},{id:'g16',name:'16mm gloss white MDF',t:16,L:2750,W:1830,price:1650,grain:false},{id:'hb3',name:'3mm white hardboard',t:3,L:2440,W:1220,price:210,grain:false}],
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
-  hw:{hinge:21,runner:83,handle:45,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
-const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Handle',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
+  hw:{hinge:21,runner:83,handle:18,leg:14,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
+const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Adjustable leg 100mm',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
 const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',wallW:0,wallH:0,units:[],extras:[]});
 function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
@@ -367,7 +367,7 @@ let S, st;
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   d=d||window.claude?.hot?.data;
   if(!d||!Array.isArray(d.projects)||!d.projects.length){const p=sample();d={set:structuredClone(DEF_SET),projects:[p],cur:p.id}}
-  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;if(d.set.hw.runner===165)d.set.hw.runner=83;
+  d.set=Object.assign(structuredClone(DEF_SET),d.set);d.set.rates=Object.assign({},DEF_SET.rates,d.set.rates);d.set.hw=Object.assign({},DEF_SET.hw,d.set.hw);if(d.set.hw.hinge===38)d.set.hw.hinge=21;if(d.set.hw.runner===165)d.set.hw.runner=83;if(d.set.hw.handle===45)d.set.hw.handle=18;
   st=d;S=d.set}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const P=()=>st.projects.find(p=>p.id===st.cur)||st.projects[0];
@@ -502,7 +502,7 @@ function elevation(){
     let top=y0+h-1.5;
     for(let d=0;d<F.k;d++){const t2=top-F.dfH;g+='<rect x="'+xx(x+1.5)+'" y="'+yy(top)+'" width="'+F.Wf*k+'" height="'+Math.max(1,F.dfH*k)+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/><rect x="'+(xx(x+w/2)-Math.min(14,w*k*.18))+'" y="'+(yy(top-F.dfH/2)-1.5)+'" width="'+Math.min(28,w*k*.36)+'" height="3" rx="1.5" fill="var(--ink)"/>';top=t2-3}
     for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
-      const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=u.type==='wall'?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,120*k)+'" rx="1.5" fill="var(--ink)"/>'}
+      const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=u.type==='wall'?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>'}
     if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const sy=y0+h*j/(sh+1);g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sy)+'" y2="'+yy(sy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
     return g;
   };
