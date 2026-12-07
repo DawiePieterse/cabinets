@@ -113,6 +113,11 @@ main section[hidden]{display:none}
 .lay input{width:7em}
 .u.gap{border-left-style:dashed;border-left-color:var(--mute)}
 .gapb{border-style:dashed}
+.addm{position:relative}
+.addm .menu{position:absolute;top:calc(100% + 4px);left:0;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;display:grid;min-width:220px}
+.addm .menu button{border:0;justify-content:flex-start;font-weight:500;min-height:40px;border-radius:6px}
+.addm .menu button:hover,.addm .menu button:focus-visible{background:var(--panel)}
+.addb[aria-expanded=true]{border-color:var(--ink);background:var(--panel)}
 .opn{background:var(--panel);border-radius:8px;padding:10px 12px;margin:12px 0 0;display:grid;gap:8px}
 .opnh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .orow{display:grid;grid-template-columns:5.5em repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end}
@@ -173,19 +178,14 @@ body.dragging-u{cursor:grabbing;user-select:none}
   <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div><div class="wchips" id="wallChips" hidden></div></div>
   <div id="warnBox"></div>
   <div class="adds">
-    <button type="button" data-add="base">+ Base</button>
-    <button type="button" data-add="cornerb">+ Corner base</button>
-    <button type="button" data-add="drawer">+ Drawer pack</button>
-    <button type="button" data-add="wall">+ Wall</button>
-    <button type="button" data-add="cornerw">+ Corner wall</button>
-    <button type="button" data-add="tall">+ Tall</button>
-    <button type="button" data-add="vanity">+ Vanity</button>
-    <button type="button" data-add="bic">+ BIC</button>
-    <button type="button" data-add="open">+ Open shelf</button>
-    <button type="button" class="gapb" data-add="stove">+ Stove</button>
-    <button type="button" class="gapb" data-add="fridge">+ Fridge</button>
-    <button type="button" class="gapb" data-add="dw">+ Dishwasher</button>
-    <button type="button" class="gapb" data-add="wm">+ Washer</button>
+    <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Base <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
+      <button type="button" role="menuitem" data-add="base">Base unit</button><button type="button" role="menuitem" data-add="drawer">Drawer pack</button><button type="button" role="menuitem" data-add="cornerb">Corner base, blind</button><button type="button" role="menuitem" data-add="cornerd">Corner base, diagonal</button><button type="button" role="menuitem" data-add="vanity">Vanity</button></div></div>
+    <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Wall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
+      <button type="button" role="menuitem" data-add="wall">Wall unit</button><button type="button" role="menuitem" data-add="cornerw">Corner wall, blind</button><button type="button" role="menuitem" data-add="cornerdw">Corner wall, diagonal</button></div></div>
+    <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Tall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
+      <button type="button" role="menuitem" data-add="tall">Tall unit / pantry</button><button type="button" role="menuitem" data-add="bic">Built-in cupboard (BIC)</button><button type="button" role="menuitem" data-add="open">Open shelf</button></div></div>
+    <div class="addm"><button type="button" class="addb gapb" aria-haspopup="true" aria-expanded="false">+ Appliance <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
+      <button type="button" role="menuitem" data-add="stove">Stove</button><button type="button" role="menuitem" data-add="fridge">Fridge</button><button type="button" role="menuitem" data-add="dw">Dishwasher</button><button type="button" role="menuitem" data-add="wm">Washing machine</button></div></div>
     <div class="tpl"><select id="tplSel" aria-label="Ready-made project"></select><button type="button" id="tplAdd">Add set</button></div>
   </div>
   <div class="ulist" id="ulist"></div>
@@ -425,12 +425,14 @@ const TYPES={
   open:{n:'Open shelf',h:1800,d:300,doors:0,drawers:0,shelves:4},
   cornerb:{n:'Blind corner base',w:1000,h:720,d:560,doors:1,drawers:0,shelves:1,blind:590},
   cornerw:{n:'Blind corner wall',w:900,h:720,d:300,doors:1,drawers:0,shelves:2,blind:330},
+  cornerd:{n:'Diagonal corner base',w:900,h:720,d:560,doors:1,drawers:0,shelves:1,ret:50},
+  cornerdw:{n:'Diagonal corner wall',w:600,h:720,d:300,doors:1,drawers:0,shelves:2,ret:50},
   stove:{n:'Stove space',w:600,h:900,d:600,doors:0,drawers:0,shelves:0,gap:1},
   fridge:{n:'Fridge space',w:700,h:1800,d:650,doors:0,drawers:0,shelves:0,gap:1},
   dw:{n:'Dishwasher space',w:600,h:820,d:560,doors:0,drawers:0,shelves:0,gap:1},
   wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1}
 };
-const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw',CORNER=t=>t==='cornerb'||t==='cornerw';
+const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw'||t==='cornerdw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>t==='cornerd'||t==='cornerdw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
 const SVN={power:'Plug',water:'Water',waste:'Waste'};
 // wall units hang from worktop height plus the project's gap (default 600 mm, so 850 + 600 = 1 450)
 let WY=1450,WTOP=850;
@@ -447,7 +449,7 @@ function svcMark(sv,cx,cy,k,label,dy=0){const t=sv.type;let g='';
   if(label)g+='<text x="'+(cx+Math.max(9,80*k)).toFixed(1)+'" y="'+(cy+4+dy).toFixed(1)+'" font-size="10" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">'+esc(label)+'</text>';
   return g}
 const oName=(L,i)=>{if(L[i].nm)return L[i].nm;const t=L[i].type;return (t==='door'?'Door ':'Window ')+(L.slice(0,i+1).filter(o=>o.type===t).length)};
-const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb'], WT=['base','drawer','vanity','cornerb','dw','wm'];
+const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb','cornerd'], WT=['base','drawer','vanity','cornerb','cornerd','dw','wm'];
 const TPL={
   'Straight kitchen 2.4 m':[['base','Sink unit',800,720,560,1,2,0,0],['drawer','Drawer pack',400,720,560,1,0,3,0],['base','Base unit',600,720,560,2,1,0,1],['wall','Wall unit',800,720,300,1,2,0,2],['wall','Wall unit',600,720,300,2,1,0,2]],
   'L-kitchen 3.0 + 2.0 m':[['cornerb','Blind corner base',1000,720,560,1,1,0,1,0,'A'],['base','Sink unit',900,720,560,1,2,0,0,0,'A'],['drawer','Drawer pack',500,720,560,1,0,4,0,0,'A'],['base','Base unit',600,720,560,1,1,0,1,0,'A'],['cornerw','Blind corner wall',900,720,300,1,1,0,2,0,'A'],['wall','Wall unit',900,720,300,1,2,0,2,0,'A'],['wall','Wall unit',600,720,300,2,1,0,2,0,'A'],['base','Return base',800,720,560,1,2,0,1,0,'B'],['tall','Pantry',600,2100,560,1,2,0,5,0,'B'],['wall','Return wall unit',600,720,300,1,1,0,2,0,'B']],
@@ -462,7 +464,7 @@ const TPL={
   'Study bookcase 1.8 m':[['open','Bookcase',900,1800,300,2,0,0,4]],
   'Laundry 1.2 m':[['base','Laundry base',1200,720,560,1,2,0,1],['wall','Laundry wall',1200,720,300,1,2,0,2]]
 };
-const mkUnit=(type,o={})=>{const t=TYPES[type];return Object.assign({id:uid(),type,name:t.n,blind:t.blind||0,wall:'A',w:t.w||600,h:t.h,d:t.d,qty:1,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0},o)};
+const mkUnit=(type,o={})=>{const t=TYPES[type];return Object.assign({id:uid(),type,name:t.n,blind:t.blind||0,ret:t.ret||0,wall:'A',w:t.w||600,h:t.h,d:t.d,qty:1,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0},o)};
 const fromTpl=a=>mkUnit(a[0],{name:a[1],w:a[2],h:a[3],d:a[4],qty:a[5],doors:a[6],drawers:a[7],shelves:a[8],rail:a[9]||0,wall:a[10]||'A'});
 
 const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@example.co.za',addr:'',vatNo:'',vatReg:true,vat:15,kerf:4,trim:10,edgeAllow:10,
@@ -492,6 +494,7 @@ function snap(force){const n=Date.now();if(force||n-lastPush>1500){undo.push(JSO
 
 // ---------- geometry ----------
 function fronts(u){
+  if(DIAG(u.type)){const S=+u.w||0,D=+u.d||0,ret=Math.max(0,+u.ret||0),open=Math.SQRT2*Math.max(0,S-ret-D),H=u.h-3,n=Math.max(1,+u.doors||1),Wf=Math.max(0,open-3);return {H,Wf,n,k:0,dfH:0,doorH:H,dw:(Wf-3*(n-1))/n,off:0,dOff:0,bX:0,diag:{S,D,ret,open}}}
   const bl=CORNER(u.type)?Math.max(0,+u.blind||TYPES[u.type].blind):0,H=u.h-3,Wf=u.w-3-bl;let n=+u.doors||0,k=+u.drawers||0;
   if(u.type==='open'||GAP(u.type))n=k=0;if(ISW(u.type)||CORNER(u.type))k=0;
   let dfH=0,doorH=0;
@@ -533,6 +536,14 @@ function compute(p){
     if(GAP(u.type))return;
     nUnits+=q;
     const add=(name,L,W,n,mat,l=0,s=0,cups=0)=>{if(n>0)raw.push({name,L:Math.round(L),W:Math.round(W),qty:n*q,mat:mat.id,l,s,cups,unit:ix+1})};
+    if(DIAG(u.type)){const F=fronts(u),dg=F.diag,sh=Math.max(0,+u.shelves||0),nh=F.doorH<=900?2:F.doorH<=1600?3:4;
+      if(dg.open<250)warn.push(nm+': the angled door works out at only '+Math.round(dg.open)+' mm. Make the unit wider along the walls or the side sections narrower.');
+      add('Side',h,d,2,c,1);add('Bottom, cut to corner shape',w-t,w-t,1,c,1);add('Top, cut to corner shape',w-t,w-t,1,c,1);
+      add('Back',h-4,w-4,1,bk);add('Back',h-4,w-t-4,1,bk);add('Shelf, cut to corner shape',w-t-20,w-t-20,sh,c,1);hw.pin+=5*sh*q;
+      if(dg.ret>0)add('Side section',F.H,dg.ret,2,f,2,2);
+      add('Door (angled)',F.doorH,F.dw,F.n,f,2,2,nh);
+      hw.hinge+=F.n*nh*q;hw.handle+=F.n*q;if(ISW(u.type))hw.hanger+=2*q;else hw.leg+=5*q;hw.screw+=20*q;
+      return}
     add('Side',h,d,2,c,1);
     add('Bottom',w-2*t,d,1,c,1);
     RAILS.includes(u.type)?add('Top rail',w-2*t,100,2,c,1):add('Top',w-2*t,d,1,c,1);
@@ -623,14 +634,14 @@ function placeUnits(p,filter=u=>true){
     const mine=(u,w2)=>filter(u)&&+u.wall===w2;
     p.units.forEach((u,i)=>{if(!mine(u,wi))return;for(let j=0;j<Math.max(0,Math.round(+u.qty||0));j++)(ISW(u.type)?wall:floor).push({u,i})});
     // starting from the right corner: leave room for the next wall's run, which keeps that corner
-    const owns=c[nx]&&c[nx].on&&c[nx].align!=='R'&&cornerOK(r,nx),first=wf=>{const u=p.units.find(u2=>mine(u2,nx)&&+u2.qty>0&&ISW(u2.type)===wf);return u?+u.d||0:0};
+    const owns=c[nx]&&c[nx].on&&c[nx].align!=='R'&&cornerOK(r,nx),first=wf=>{const u=p.units.find(u2=>mine(u2,nx)&&+u2.qty>0&&ISW(u2.type)===wf);return u?spanD(u):0};
     const R=c[wi]&&c[wi].align==='R';let sF=R&&owns?first(false):0,sW=R&&owns?first(true):0;
     // starting from the left corner: if the previous wall's run already reaches this corner, start past its depth
     const pv=(wi-1+n)%n;if(!R&&c[pv]&&c[pv].on&&c[pv].align!=='R'&&cornerOK(r,wi)){
       const on=(w2,wf)=>p.units.filter(u2=>mine(u2,w2)&&+u2.qty>0&&ISW(u2.type)===wf),run=us=>us.reduce((a,u2)=>a+(+u2.w||0)*Math.round(+u2.qty),0),lenP=wl[pv].len;
-      const pf=on(pv,false),pw=on(pv,true),myF=(on(wi,false)[0]||{}).d||0,myW=(on(wi,true)[0]||{}).d||0,lf=pf[pf.length-1],lw=pw[pw.length-1];
-      if(lf&&run(pf)>lenP-(+myF||560)+1){sF=+lf.d||0;if((LEGS.includes(lf.type)?100:0)+(+lf.h||0)>WY)sW=Math.max(sW,+lf.d||0)}
-      if(lw&&run(pw)>lenP-(+myW||300)+1)sW=Math.max(sW,+lw.d||0)}
+      const pf=on(pv,false),pw=on(pv,true),myF=on(wi,false)[0]?spanD(on(wi,false)[0]):0,myW=on(wi,true)[0]?spanD(on(wi,true)[0]):0,lf=pf[pf.length-1],lw=pw[pw.length-1];
+      if(lf&&run(pf)>lenP-(+myF||560)+1){sF=spanD(lf);if((LEGS.includes(lf.type)?100:0)+(+lf.h||0)>WY)sW=Math.max(sW,spanD(lf))}
+      if(lw&&run(pw)>lenP-(+myW||300)+1)sW=Math.max(sW,spanD(lw))}
     const tall=o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)>WY,skip=(list,start,blocks)=>{let q=start;list.forEach(o=>{const w=+o.u.w||0;let moved=true;while(moved){moved=false;for(const b of blocks)if(q<b[1]&&q+w>b[0]){q=b[1];moved=true}}o.x=q;q+=w});return q};
     let q=sF;floor.forEach(o=>{o.x=q;q+=+o.u.w||0});const eF=q,eW=skip(wall,sW,floor.filter(tall).map(o=>[o.x,o.x+(+o.u.w||0)]));
     if(R)floor.concat(wall).forEach(o=>{o.x=len-o.x-(+o.u.w||0)});
@@ -651,10 +662,14 @@ function planRoom(s,W,H,p){
   const FW=[];cab.forEach((c,wi)=>{if(!c.on)return;const col=wcol(wi),FC=FW[wi]='color-mix(in srgb,'+col+' 24%,var(--card))',q=wallProj(p,wi),PL=placeUnits(q,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),w=wl[wi],Q=(x,y)=>M([w.a[0]+w.t[0]*x+w.n[0]*y,w.a[1]+w.t[1]*x+w.n[1]*y]),
       pg=(x,y,ww,dd,fill,st,ex)=>'<polygon points="'+[Q(x,y),Q(x+ww,y),Q(x+ww,y+dd),Q(x,y+dd)].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="'+st+'"'+(ex||'')+'/>',
       tx=(x,y,t,cl,fs)=>{const v=Q(x,y);return '<text x="'+v[0].toFixed(1)+'" y="'+(v[1]+4).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" fill="'+cl+'">'+esc(t)+'</text>'};
-    PL.floor.forEach(e=>{const u=e.u,ww=+u.w,d=+u.d||0,gap=GAP(u.type);if(WT.includes(u.type))L1.push(pg(e.x,0,ww,d+20,'color-mix(in srgb,'+col+' 38%,var(--card))','var(--ink)',' stroke-width=".6"'));
+    const dpoly=(e,fill,st,ex)=>{const u=e.u,S=+u.w,D=+u.d||0,rt=Math.max(0,+u.ret||0),R=u.bside==='R',x0=e.x,pts2=(R?[[S,0],[0,0],[0,D],[rt,D],[S-D,S-rt],[S-D,S],[S,S]].map(v=>[x0+v[0],v[1]]):[[0,0],[S,0],[S,D],[S-rt,D],[D,S-rt],[D,S],[0,S]].map(v=>[x0+v[0],v[1]]));
+      return '<polygon points="'+pts2.map(v=>Q(v[0],v[1])).map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="'+st+'"'+(ex||'')+'/>'};
+    PL.floor.filter(e=>DIAG(e.u.type)).forEach(e=>{L1.push(dpoly(e,'color-mix(in srgb,'+col+' 38%,var(--card))','var(--ink)',' stroke-width=".6"'));const u=e.u,S=+u.w,D=+u.d||0,R=u.bside==='R';L4.push(tx(e.x+(R?S-D*.75:D*.75),D*.75,String(e.i+1),'var(--ink)',12))});
+    PL.wall.filter(e=>DIAG(e.u.type)).forEach(e=>{L3.push(dpoly(e,'color-mix(in srgb,'+col+' 8%,transparent)',col,' stroke-width="1.4" stroke-dasharray="6 4"'))});
+    PL.floor.filter(e=>!DIAG(e.u.type)).forEach(e=>{const u=e.u,ww=+u.w,d=+u.d||0,gap=GAP(u.type);if(WT.includes(u.type))L1.push(pg(e.x,0,ww,d+20,'color-mix(in srgb,'+col+' 38%,var(--card))','var(--ink)',' stroke-width=".6"'));
       L2.push(pg(e.x,0,ww,d,WT.includes(u.type)?'none':(gap?G:FC),'var(--ink)',gap?' stroke-dasharray="4 3"':' stroke-width="1.2"'));const f1=Q(e.x+8,d),f2=Q(e.x+ww-8,d);L2.push('<line x1="'+f1[0]+'" y1="'+f1[1]+'" x2="'+f2[0]+'" y2="'+f2[1]+'" stroke="var(--red)" stroke-width="2"/>');
       if(Math.min(ww,d)*k>18)L4.push(tx(e.x+ww/2,d*.68,(e.i+1)+(gap&&ww*k>60?' '+TYPES[u.type].n.replace(' space',''):''),'var(--ink)',12))});
-    PL.wall.forEach(e=>{const u=e.u,ww=+u.w,d=+u.d||0;L3.push(pg(e.x,0,ww,d,'color-mix(in srgb,'+col+' 8%,transparent)',col,' stroke-width="1.4" stroke-dasharray="6 4"'));if(Math.min(ww,d)*k>16)L4.push(tx(e.x+ww/2,d*.45,String(e.i+1),col,11))});
+    PL.wall.filter(e=>!DIAG(e.u.type)).forEach(e=>{const u=e.u,ww=+u.w,d=+u.d||0;L3.push(pg(e.x,0,ww,d,'color-mix(in srgb,'+col+' 8%,transparent)',col,' stroke-width="1.4" stroke-dasharray="6 4"'));if(Math.min(ww,d)*k>16)L4.push(tx(e.x+ww/2,d*.45,String(e.i+1),col,11))});
     {const a1=Q(0,28),a2=Q(w.len,28);L1.push('<line x1="'+a1[0].toFixed(1)+'" y1="'+a1[1].toFixed(1)+'" x2="'+a2[0].toFixed(1)+'" y2="'+a2[1].toFixed(1)+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>')}
     q.services.forEach(x=>{const v=Q(+x.x||0,45);L4.push(svcMark(x,v[0],v[1],0,W>=520?x.nm:'',{power:-2,water:12,waste:26}[x.type]||0))})});
   let o=roomSvg(pts,r.openings,M,k,{dims:1,wn:W<520?2:1,labels:W>=520})+L1.join('')+L2.join('')+L3.join('')+L4.join('');
@@ -738,6 +753,12 @@ function elevation(sv,W0,H0,force){
   else o+='<line x1="'+padX/2+'" x2="'+(W-padX/2)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>';
   const draw=(u,i,x,y0)=>{
     const w=+u.w,h=+u.h,F=fronts(u),zf=is3?D0-(+u.d||0):0,xx=v=>X(v,zf),yy=v=>Y(v,zf);let g='';
+    if(F.diag){const dg=F.diag,R=u.bside==='R',cz=R?[x+w-dg.D,dg.D]:[x,dg.D],dr=R?[x+dg.ret,w-dg.ret-dg.D]:[x+dg.D,w-dg.ret-dg.D],sc=R?[x,dg.ret]:[x+w-dg.ret,dg.ret],r=(a,b,c2,d2,fl,ex='')=>'<rect x="'+xx(a)+'" y="'+yy(b+d2)+'" width="'+Math.max(.5,c2*k)+'" height="'+Math.max(.5,d2*k)+'" fill="'+fl+'" stroke="var(--ink)" stroke-width=".8"'+ex+'/>';
+      g+=shell(x,y0,w,h,zf,D0)+r(x,y0,w,h,'var(--card)')+r(cz[0],y0,cz[1],h,TOPC);
+      if(dg.ret>0)g+=r(sc[0],y0+1.5,sc[1],h-3,FRONTC);
+      g+=r(dr[0],y0+1.5,dr[1],h-3,FRONTC,' stroke-dasharray="5 3"')+'<line x1="'+xx(dr[0])+'" y1="'+yy(y0+1.5)+'" x2="'+xx(dr[0]+dr[1])+'" y2="'+yy(y0+h-1.5)+'" stroke="var(--mute)" stroke-width=".7"/>';
+      const hx=dr[0]+dr[1]/2,hy=ISW(u.type)?y0+80:y0+h-220;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy+140)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>';
+      return g}
     g+=shell(x,y0,w,h,zf,D0);
     g+='<rect x="'+xx(x)+'" y="'+yy(y0+h)+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>';
     let top=y0+h-1.5;
@@ -811,9 +832,9 @@ function renderUnits(){
     (p.room?'':p.layout==='L'?'<label>Wall<select data-k="wall"><option value="A"'+(u.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(u.wall==='B'?' selected':'')+'>B left</option></select></label>':'')+
     num(u,'w','Width',150)+num(u,'h','Height',150)+num(u,'d','Depth',100)+num(u,'qty','Qty')+
     (u.type==='open'||GAP(u.type)?'<span></span>':num(u,'doors','Doors'))+
-    (CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
+    (DIAG(u.type)?num(u,'ret','Side section'):CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
-    (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':CORNER(u.type)?'<label>Blind side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':'<span></span>')+
+    (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':DIAG(u.type)?'<label>Corner side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':CORNER(u.type)?'<label>Blind side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':'<span></span>')+
     '<div class="act"><button type="button" data-a="dup" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button type="button" data-a="del" aria-label="Remove" title="Remove"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button></div></div>').join('');
 }
 function renderOpenings(){const p=P(),L=p.openings||[],hasR=!!p.room;
@@ -874,7 +895,7 @@ function renderHw(){
 function hwText(){return 'Hardware for '+P().name+'\n'+C.hwRows.map(r=>'- '+r.label+': '+fmt(r.qty,r.k==='rail'?1:0)).join('\n')+'\n'+C.mats.filter(x=>x.edge>0).map(x=>'- '+x.b.name+' edging: '+fmt(x.edge,1)+' m').join('\n')}
 
 function unitDesc(u){const pp=P(),pre=pp.room?'Wall '+(+u.wall+1)+': ':pp.layout==='L'&&u.wall==='B'?'Return wall: ':'';return pre+unitDesc0(u)}
-function unitDesc0(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');if(CORNER(u.type))bits.push('blind panel');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
+function unitDesc0(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');if(CORNER(u.type))bits.push('blind panel');if(DIAG(u.type))bits.push('angled door');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
 function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d+n);return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())}
 const nice=ds=>{if(!ds)return'';const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})};
 function quoteLines(){const p=P(),M=C.money,L=[];
@@ -931,6 +952,9 @@ function lay(u,y0){
   return {t,w,h,F,sec,sw,shelves,rails,dr,doorTop:top};
 }
 function xray(u,X,Y,k,x,y0){
+  if(DIAG(u.type)){const F=fronts(u),dg=F.diag,w=+u.w,h=+u.h,R=u.bside==='R',dx=R?x+dg.ret:x+dg.D,rr=(a,b,c2,d2,cl)=>'<rect x="'+X(a).toFixed(1)+'" y="'+Y(b+d2).toFixed(1)+'" width="'+Math.max(.6,c2*k).toFixed(1)+'" height="'+Math.max(.6,d2*k).toFixed(1)+'" class="'+cl+'"/>';let g='';
+    if(LEGS.includes(u.type))g+=rr(x+45,y0-100,50,100,'lg')+rr(x+w-95,y0-100,50,100,'lg');
+    g+=rr(x,y0,w,h,'sd')+rr(x,y0,16,h,'pn')+rr(x+w-16,y0,16,h,'pn')+rr(x,y0,w,16,'pn')+rr(x,y0+h-16,w,16,'pn')+rr(dx,y0+1.5,w-dg.ret-dg.D,h-3,'fr');return g}
   if(GAP(u.type))return '<rect x="'+X(x).toFixed(1)+'" y="'+Y(+u.h).toFixed(1)+'" width="'+(+u.w*k).toFixed(1)+'" height="'+(+u.h*k).toFixed(1)+'" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>'+(+u.w*k>50?'<text x="'+X(x+(+u.w)/2)+'" y="'+Y(+u.h/2)+'" text-anchor="middle" class="dm">'+esc(TYPES[u.type].n.replace(' space',''))+'</text>':'');
   const L=lay(u,y0),{t,w,h,F}=L,d=+u.d;
   const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
@@ -952,6 +976,7 @@ function xray(u,X,Y,k,x,y0){
   return g;
 }
 function sectionView(u,X,Y,k,x,y0){
+  if(DIAG(u.type))return '';
   const L=lay(u,y0),{t,h,F}=L,d=+u.d,ft=+B(P().front).t||16;
   const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
   let g='';
@@ -1011,6 +1036,7 @@ function renderBuild(){
     if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
     if(ISW(u.type))n.push('Hung on two wall cabinet hangers.');
+    if(DIAG(u.type)){const dg=fronts(u).diag;n.push('Diagonal corner: '+fmt(+u.w)+' mm along each wall, '+fmt(+u.ret||0)+' mm side sections, '+Math.round(dg.open)+' mm angled opening. Bottom, top and shelves are cut to the corner shape from the square sizes listed.')}
     if(CORNER(u.type))n.push('Blind corner: '+(+u.blind||TYPES[u.type].blind)+' mm blind panel on the '+(u.bside==='R'?'right':'left')+', hidden behind the return run; the door opens past it.');
     {const pc=p0.room?wallProj(p0,+u.wall):p0,PLc=placeUnits(pc,u2=>allU.includes(u2)),cuts=[];(pc.services||[]).forEach((sv,si)=>svcHits(PLc,sv).forEach(hh=>{if(hh.e.u===u&&!hh.wl||hh.e.u===u&&hh.wl)cuts.push(sName(pc.services,si)+' at '+Math.round(hh.rx)+' mm from the '+(hh.onB?'corner end':'left side')+', '+Math.round(hh.ry)+' mm up')}));
      if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
@@ -1046,7 +1072,7 @@ const fname=s=>(s||'project').replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\
 
 $('#ulist').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,card=el.closest('.u');if(!k||!card)return;
   const u=P().units.find(x=>x.id===card.dataset.id);if(!u)return;snap();
-  if(k==='type'){const t=TYPES[el.value];if(t.w)u.w=t.w;u.blind=t.blind||0;Object.assign(u,{type:el.value,h:t.h,d:t.d,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0});if(Object.values(TYPES).some(x=>x.n===u.name))u.name=t.n;changed(true);return}
+  if(k==='type'){const t=TYPES[el.value];if(t.w)u.w=t.w;u.blind=t.blind||0;u.ret=t.ret||0;Object.assign(u,{type:el.value,h:t.h,d:t.d,doors:t.doors,drawers:t.drawers,shelves:t.shelves,rail:t.rail||0});if(Object.values(TYPES).some(x=>x.n===u.name))u.name=t.n;changed(true);return}
   if(k==='wall'&&P().room){u.wall=+el.value;changed(true);if(!P().listAll&&u.wall!==curWall(P()))toast((u.name||'Unit')+' moved to wall '+(u.wall+1));return}
   u[k]=el.type==='checkbox'?(el.checked?1:0):el.type==='number'?(el.value===''?'':+el.value):el.value;
   if(k==='qty')card.classList.toggle('off',!+u.qty);
@@ -1068,6 +1094,12 @@ const dragEnd=()=>{if(!dragU)return;const d=dragU;dragU=null;dropClear();d.card.
   if(d.chip!=null){if(+p.units[i].wall!==d.chip){snap(true);p.units[i].wall=d.chip;changed(true);toast((p.units[i].name||'Unit')+' moved to wall '+(d.chip+1))}return}
   if(d.target){snap(true);const u=p.units.splice(i,1)[0];let j=p.units.findIndex(x=>x.id===d.target);if(j<0){p.units.splice(i,0,u);return}if(d.pos)j++;p.units.splice(j,0,u);changed(true)}};
 addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
+// add menus
+const menusClose=()=>$$('.addm .menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')});
+$$('.addb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const m=b.nextElementSibling,open=m.hidden;menusClose();if(open){m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('button').focus()}}));
+addEventListener('click',e=>{if(!e.target.closest('.addm'))menusClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')menusClose()});
+$$('.menu [data-add]').forEach(b=>b.addEventListener('click',()=>setTimeout(menusClose,0)));
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);const p=P(),nu=mkUnit(b.dataset.add);if(p.room)nu.wall=curWall(p);p.units.push(nu);changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
 $('#wallChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const p=P();if(b.dataset.w==='all'){p.listAll=!p.listAll;changed(true);return}p.listAll=false;p.viewWall=+b.dataset.w;applyRoom(p);changed(true);renderOpenings();renderServices()});
 $('#wallPick').addEventListener('change',e=>{const p=P();p.viewWall=+e.target.value;p.listAll=false;applyRoom(p);changed(true);renderOpenings();renderServices()});
