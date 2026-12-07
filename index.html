@@ -175,7 +175,9 @@ body.dragging-u{cursor:grabbing;user-select:none}
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
     <button type="button" data-add="drawer">+ Drawer pack</button>
+    <button type="button" data-add="cornerb">+ Corner base</button>
     <button type="button" data-add="wall">+ Wall</button>
+    <button type="button" data-add="cornerw">+ Corner wall</button>
     <button type="button" data-add="tall">+ Tall</button>
     <button type="button" data-add="vanity">+ Vanity</button>
     <button type="button" data-add="bic">+ BIC</button>
@@ -494,7 +496,7 @@ function fronts(u){
   if(u.type==='open'||GAP(u.type))n=k=0;if(ISW(u.type)||CORNER(u.type))k=0;
   let dfH=0,doorH=0;
   if(k&&n){dfH=170;doorH=H-k*(dfH+3)}else if(k){dfH=(H-3*(k-1))/k}else if(n){doorH=H}
-  return {H,Wf,n,k,dfH,doorH,dw:n?(Wf-3*(n-1))/n:0,off:bl};
+  const bR=bl&&u.bside==='R';return {H,Wf,n,k,dfH,doorH,dw:n?(Wf-3*(n-1))/n:0,off:bl,dOff:bR?0:bl,bX:bR?u.w-bl:1.5};
 }
 function wallChecks(p,warn){
   {const wW=+p.wallW||0,wH=+p.wallH||0,act=p.units.filter(u=>+u.qty>0&&(p.onlyWall==null||+u.wall===p.onlyWall)),PL0=placeUnits(p,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),fr=PL0.runF,wr=PL0.runW,wB=+p.wallBW||0;
@@ -740,8 +742,8 @@ function elevation(sv,W0,H0,force){
     g+='<rect x="'+xx(x)+'" y="'+yy(y0+h)+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>';
     let top=y0+h-1.5;
     for(let d=0;d<F.k;d++){const t2=top-F.dfH;g+='<rect x="'+xx(x+1.5)+'" y="'+yy(top)+'" width="'+F.Wf*k+'" height="'+Math.max(1,F.dfH*k)+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/><rect x="'+(xx(x+w/2)-Math.min(14,w*k*.18))+'" y="'+(yy(top-F.dfH/2)-1.5)+'" width="'+Math.min(28,w*k*.36)+'" height="3" rx="1.5" fill="var(--ink)"/>';top=t2-3}
-    if(F.off)g+='<rect x="'+xx(x+1.5)+'" y="'+yy(y0+h-1.5)+'" width="'+(F.off-1.5)*k+'" height="'+F.H*k+'" fill="'+TOPC+'" stroke="var(--ink)" stroke-width=".6"/>';
-    for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+F.off+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
+    if(F.off)g+='<rect x="'+xx(x+F.bX)+'" y="'+yy(y0+h-1.5)+'" width="'+(F.off-1.5)*k+'" height="'+F.H*k+'" fill="'+TOPC+'" stroke="var(--ink)" stroke-width=".6"/>';
+    for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+F.dOff+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
       const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=ISW(u.type)?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>'}
     if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const sy=y0+h*j/(sh+1);g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sy)+'" y2="'+yy(sy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
     return g;
@@ -778,9 +780,9 @@ function elevation(sv,W0,H0,force){
       if(leg)g+=poly([[d-50,0,zb-40],[d-50,leg,zb-40],[d-50,leg,zf+40],[d-50,0,zf+40]],'var(--ink)',.5);
       g+=poly([[0,y0+h,zb],[d,y0+h,zb],[d,y0+h,zf],[0,y0+h,zf]],TOPC)+poly([[0,y0,zf],[d,y0,zf],[d,y0+h,zf],[0,y0+h,zf]],SIDEC)+fq(0,y0,w,y0+h,gap?'color-mix(in srgb,var(--mute) 20%,var(--card))':'var(--card)',1.2);
       let top=y0+h-1.5;
-      if(F.off)g+=fq(1.5,y0+1.5,F.off,top,TOPC,.6);
+      if(F.off)g+=fq(F.bX,y0+1.5,F.bX+F.off-1.5,top,TOPC,.6);
       for(let j=0;j<F.k;j++){g+=fq(1.5,top-F.dfH,1.5+F.Wf,top,FRONTC)+ln(top-F.dfH/2,zb-w/2+70,top-F.dfH/2,zb-w/2-70);top-=F.dfH+3}
-      for(let j=0;j<F.n&&F.doorH>0;j++){const a=F.off+1.5+j*(F.dw+3),ha=(F.n>1&&j%2===0)?a+F.dw-40:a+40,hy=wl?top-F.doorH+60:top-220;g+=fq(a,top-F.doorH,a+F.dw,top,FRONTC)+ln(hy,zb-ha,hy+140,zb-ha)}
+      for(let j=0;j<F.n&&F.doorH>0;j++){const a=F.dOff+1.5+j*(F.dw+3),ha=(F.n>1&&j%2===0)?a+F.dw-40:a+40,hy=wl?top-F.doorH+60:top-220;g+=fq(a,top-F.doorH,a+F.dw,top,FRONTC)+ln(hy,zb-ha,hy+140,zb-ha)}
       if(!wl&&WT.includes(u.type)){const yt=y0+h,d2=d+20;g+=poly([[0,yt+30,zb],[d2,yt+30,zb],[d2,yt+30,zf],[0,yt+30,zf]],TOPC)+poly([[0,yt,zf],[d2,yt,zf],[d2,yt+30,zf],[0,yt+30,zf]],'var(--ply)',.8)+poly([[d2,yt,zb],[d2,yt+30,zb],[d2,yt+30,zf],[d2,yt,zf]],'var(--ply)',.8)}
       if(!wl&&w*k>30)g+='<text x="'+X(d+60,zf+w/2)+'" y="'+(Y(0,zf+w/2)+14)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+'</text>';
       o+=g};
@@ -811,7 +813,7 @@ function renderUnits(){
     (u.type==='open'||GAP(u.type)?'<span></span>':num(u,'doors','Doors'))+
     (CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
-    (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':'<span></span>')+
+    (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':CORNER(u.type)?'<label>Blind side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':'<span></span>')+
     '<div class="act"><button type="button" data-a="dup" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button type="button" data-a="del" aria-label="Remove" title="Remove"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button></div></div>').join('');
 }
 function renderOpenings(){const p=P(),L=p.openings||[],hasR=!!p.room;
@@ -943,8 +945,8 @@ function xray(u,X,Y,k,x,y0){
   L.dr.forEach(dd=>{g+=R(x+t,dd.by+dd.bh/2-8,13,16,'rn')+R(x+w-t-13,dd.by+dd.bh/2-8,13,16,'rn')+R(x+t+13,dd.by,bw,dd.bh,'bx')+R(x+t+13,dd.by,t,dd.bh,'pn')+R(x+t+13+bw-t,dd.by,t,dd.bh,'pn')+R(x+t+13+t,dd.by,bw-2*t,3,'hb');
     g+=R(x+1.5,dd.fb,F.Wf,F.dfH,'fr')});
   if(ISW(u.type))g+=R(x+t+5,y0+h-t-45,30,40,'rn')+R(x+w-t-35,y0+h-t-45,30,40,'rn');
-  if(F.off)g+=R(x+1.5,L.doorTop-F.H+1.5,F.off-1.5,F.H,'pn');
-  for(let di=0;di<F.n&&F.doorH>0;di++){const dx=x+F.off+1.5+di*(F.dw+3),db=L.doorTop-F.doorH;g+=R(dx,db,F.dw,F.doorH,'fr');
+  if(F.off)g+=R(x+F.bX,L.doorTop-F.H+1.5,F.off-1.5,F.H,'pn');
+  for(let di=0;di<F.n&&F.doorH>0;di++){const dx=x+F.dOff+1.5+di*(F.dw+3),db=L.doorTop-F.doorH;g+=R(dx,db,F.dw,F.doorH,'fr');
     const hingeRight=!(F.n>1&&di%2===0),hcx=hingeRight?dx+F.dw-22.5:dx+22.5,nh=F.doorH<=900?2:F.doorH<=1600?3:4;
     for(let j=0;j<nh;j++){const hy=db+100+j*(F.doorH-200)/(nh-1);g+='<circle cx="'+X(hcx)+'" cy="'+Y(hy)+'" r="'+Math.max(2,17.5*k)+'" class="hg"/>'}}
   return g;
@@ -1009,7 +1011,7 @@ function renderBuild(){
     if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
     if(ISW(u.type))n.push('Hung on two wall cabinet hangers.');
-    if(CORNER(u.type))n.push('Blind corner: '+(+u.blind||TYPES[u.type].blind)+' mm blind panel hidden behind the return run; the door opens past it.');
+    if(CORNER(u.type))n.push('Blind corner: '+(+u.blind||TYPES[u.type].blind)+' mm blind panel on the '+(u.bside==='R'?'right':'left')+', hidden behind the return run; the door opens past it.');
     {const pc=p0.room?wallProj(p0,+u.wall):p0,PLc=placeUnits(pc,u2=>allU.includes(u2)),cuts=[];(pc.services||[]).forEach((sv,si)=>svcHits(PLc,sv).forEach(hh=>{if(hh.e.u===u&&!hh.wl||hh.e.u===u&&hh.wl)cuts.push(sName(pc.services,si)+' at '+Math.round(hh.rx)+' mm from the '+(hh.onB?'corner end':'left side')+', '+Math.round(hh.ry)+' mm up')}));
      if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
     card.querySelector('.nt').textContent=n.join(' ');
