@@ -76,7 +76,7 @@ button:hover,.btn:hover{border-color:var(--ink)}
     <div class="figs" id="figs"></div>
   </div>
   <nav class="wrap tabs" id="tabs">
-    <a href="#units">Units</a><a href="#cutlist">Cut list</a><a href="#sheets">Board layout</a><a href="#hardware">Hardware</a><a href="#quote">Quote</a><a href="#build">Construction</a><a href="#setup">Setup</a>
+    <a href="#room">Room</a><a href="#units">Units</a><a href="#cutlist">Cut list</a><a href="#sheets">Board layout</a><a href="#hardware">Hardware</a><a href="#quote">Quote</a><a href="#build">Construction</a><a href="#setup">Setup</a>
   </nav>
 </header>
 
@@ -130,11 +130,17 @@ main section[hidden]{display:none}
 @media(max-width:600px){.u{grid-template-columns:repeat(3,minmax(0,1fr))}.u .no{grid-column:1/-1;line-height:1}.u .nm{grid-column:1/-1}.u .ty{grid-column:span 3}.adds .tpl{margin-left:0;width:100%}.adds .tpl select{flex:1}}
 </style>
 <main>
+<section id="v-room" class="wrap" hidden>
+  <div class="head"><h2 id="pTitle">Room</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div></div>
+  <div class="fig" id="planFig" style="height:clamp(280px,42vw,460px)"><svg id="planSvg" role="img" aria-label="Plan of the room from above"></svg></div>
+  <div id="warnBox2"></div>
+  <div class="opn" id="opnBox"><div class="opnh"><b>Room</b><span><span class="mute" id="roomNote" style="font-size:14px"></span> <button type="button" id="roomEdit">Room plan</button></span></div><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Wall units</b><span class="lay"><label>Gap above worktop<input id="wallGap" type="number" inputmode="numeric" aria-label="Gap between worktop and wall units in mm">mm</label><span id="wyNote" class="mute" style="font-size:14px"></span></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div><div class="opnh"><b>Power &amp; plumbing</b><span><button type="button" id="svcP">+ Plug</button> <button type="button" id="svcW">+ Water</button> <button type="button" id="svcD">+ Waste</button></span></div><div id="svcList"></div></div>
+</section>
+
 <section id="v-units" class="wrap">
-  <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><select id="wallPick" aria-label="Wall to draw" hidden style="width:auto"></select><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button><button type="button" data-v="plan" aria-pressed="false">Plan</button></div></div>
+  <div class="head"><h2 id="uTitle">Units</h2><select id="wallPick" aria-label="Wall to draw" hidden style="width:auto"></select><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button><button type="button" data-v="plan" aria-pressed="false">Plan</button></div></div>
   <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div></div>
   <div id="warnBox"></div>
-  <div class="opn" id="opnBox"><div class="opnh"><b>Room</b><span><span class="mute" id="roomNote" style="font-size:14px"></span> <button type="button" id="roomEdit">Room plan</button></span></div><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Wall units</b><span class="lay"><label>Gap above worktop<input id="wallGap" type="number" inputmode="numeric" aria-label="Gap between worktop and wall units in mm">mm</label><span id="wyNote" class="mute" style="font-size:14px"></span></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div><div class="opnh"><b>Power &amp; plumbing</b><span><button type="button" id="svcP">+ Plug</button> <button type="button" id="svcW">+ Water</button> <button type="button" id="svcD">+ Waste</button></span></div><div id="svcList"></div></div>
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
     <button type="button" data-add="drawer">+ Drawer pack</button>
@@ -653,12 +659,12 @@ function planView(s,W,H,p,PL){
   o+='<text x="'+(W-10)+'" y="'+(H-10)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(W<560?'Plan · dashed: wall units':'Plan from above · solid: floor units · dashed: wall units · red: fronts')+'</text>';
   s.innerHTML=o;
 }
-function elevation(sv,W0,H0){
+function elevation(sv,W0,H0,force){
   const s=(sv&&sv.nodeType)?sv:$('#elevSvg'),W=W0||s.clientWidth,H=H0||s.clientHeight;if(!W||!H)return;
-  const p0=P(),vw=st.view||'front';{const wp=$('#wallPick');if(wp&&(!sv||sv===$('#elevSvg')))wp.hidden=!p0.room||vw==='plan'}
-  if(vw==='plan'&&p0.room){$$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));planRoom(s,W,H,p0);return}
+  const p0=P(),vw=force||st.view||'front';{const wp=$('#wallPick');if(wp&&!force&&(!sv||sv===$('#elevSvg')))wp.hidden=!p0.room||vw==='plan'}
+  if(vw==='plan'&&p0.room){if(!force)$$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));planRoom(s,W,H,p0);return}
   const p=viewP(p0),is3=vw==='3d',PL=placeUnits(p),floor=PL.floor,wall=PL.wall,fB=PL.fB,wB=PL.wB,isL=PL.isL;
-  $$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));
+  if(!force)$$('#viewSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vw));
   if(!floor.length&&!wall.length&&!fB.length&&!wB.length&&!(+p.wallW&&+p.wallH)){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mute)" font-size="15">Add units or a ready-made set below</text>';return}
   if(vw==='plan'){planView(s,W,H,p,PL);return}
   const wW=+p.wallW||0,wH=+p.wallH||0,wBW=isL?+p.wallBW||0:0;
@@ -783,7 +789,8 @@ function renderServices(){const p=P(),L=p.services||[],isL=p.layout==='L'&&!p.ro
     '<span></span><button type="button" data-s="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">Add plug points, water points and waste pipes to see them on the drawings and get the back-panel cut-outs. Height is to the centre, from the floor.</span>'}
 function renderWallPick(){const p=P(),el=$('#wallPick');if(!p.room){el.hidden=true;return}const c=roomCab(p.room),wl=roomWalls(roomPts(p.room)),cw=curWall(p);
   el.innerHTML=c.map((x,i)=>x.on?'<option value="'+i+'"'+(i===cw?' selected':'')+'>Wall '+(i+1)+' · '+fmt(wl[i].len)+'</option>':'').join('');el.hidden=(st.view||'front')==='plan'}
-function renderWarn(){$('#warnBox').innerHTML=C.warn.length?'<div class="warn"><b>Check these</b><br>'+C.warn.map(esc).join('<br>')+'</div>':''}
+function drawPlanTab(){const sv=$('#planSvg');if(!sv||$('#v-room').hidden)return;elevation(sv,0,0,'plan');$('#pTitle').textContent='Room · '+(P().name||'')}
+function renderWarn(){const h=C.warn.length?'<div class="warn"><b>Check these</b><br>'+C.warn.map(esc).join('<br>')+'</div>':'';$('#warnBox').innerHTML=h;$('#warnBox2').innerHTML=h}
 
 const edgeTag=r=>(r.l?'<i>L'+(r.l>1?'×'+r.l:'')+'</i>':'')+(r.s?'<i>W'+(r.s>1?'×'+r.s:'')+'</i>':'');
 function renderCut(){
@@ -971,17 +978,18 @@ function renderBuild(){
 }
 const ft0=()=>+B(P().front).t||16;
 const roB=new ResizeObserver(()=>renderBuild());roB.observe($('#v-build'));
+const roR=new ResizeObserver(()=>drawPlanTab());roR.observe($('#planFig'));
 const roP=new ResizeObserver(()=>drawPaper());roP.observe($('#paper'));
-function derived(){C=compute(P());renderWallPick();{const n=$('#wyNote');if(n)n.textContent='worktop at '+fmt(WTOP)+' mm, so wall units hang from '+fmt(WY)+' mm';}renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();drawPaper();renderBuild()}
+function derived(){C=compute(P());requestAnimationFrame(drawPlanTab);renderWallPick();{const n=$('#wyNote');if(n)n.textContent='worktop at '+fmt(WTOP)+' mm, so wall units hang from '+fmt(WY)+' mm';}renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();drawPaper();renderBuild()}
 function all(){renderTop();renderUnits();renderOpenings();renderServices();renderSetup();derived()}
 function changed(structural){save();if(structural){renderTop();renderUnits();renderOpenings();renderServices()}derived()}
 
 // ---------- tabs ----------
-const VIEWS=['units','cutlist','sheets','hardware','quote','build','setup'];
+const VIEWS=['room','units','cutlist','sheets','hardware','quote','build','setup'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'units';
   VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v});
   $$('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='units')requestAnimationFrame(elevation);if(v==='build')requestAnimationFrame(renderBuild);if(v==='quote')requestAnimationFrame(drawPaper)}
+  if(v==='units')requestAnimationFrame(()=>elevation());if(v==='room')requestAnimationFrame(drawPlanTab);if(v==='build')requestAnimationFrame(renderBuild);if(v==='quote')requestAnimationFrame(drawPaper)}
 addEventListener('hashchange',route);
 
 // ---------- events ----------
@@ -1163,7 +1171,7 @@ $('#wzNext').addEventListener('click',()=>{if(!wz)return;const err=wzCheck();if(
   snap(true);const room={shape:wz.shape,P:{...wz.P},H:+wz.H,openings:wz.openings.map(o=>({...o})),cab:wz.cab.map(c=>({...c})),A:0,L:false};room.A=mainWall(room);
   if(wz.mode==='new'){const p=newProject((wz.name||'').trim()||'New project');p.client=(wz.client||'').trim();p.room=room;applyRoom(p);
     if(wz.tpl&&TPL[wz.tpl]){const m=room.A,pv=prevW(room,m);p.units=TPL[wz.tpl].map(a=>{const u=fromTpl(a);u.wall=a[10]==='B'&&room.cab[pv].on?pv:m;return u})}
-    st.projects.push(p);st.cur=p.id;wzClose();changed(true);location.hash='#units';st.view='plan';save();elevation();toast('Project created')}
+    st.projects.push(p);st.cur=p.id;wzClose();changed(true);location.hash='#room';save();toast('Project created')}
   else{const p=P();const moved=p.units.filter(u=>!(room.cab[+u.wall]&&room.cab[+u.wall].on)).length;p.room=room;migrateRoom(p);applyRoom(p);wzClose();changed(true);toast(moved?'Room plan saved. '+moved+' unit(s) moved to wall '+(room.A+1):'Room plan saved')}});
 $('#projNew').addEventListener('click',()=>wzOpen('new'));
 
