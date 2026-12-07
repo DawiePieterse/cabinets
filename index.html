@@ -539,9 +539,7 @@ function compute(p){
   });
   if(p.room){const r=p.room,cab=roomCab(r),wl=roomWalls(roomPts(r));
     cab.forEach((c,wi)=>{if(!c.on)return;const w2=[];wallChecks(wallProj(p,wi),w2);w2.forEach(t=>warn.push('Wall '+(wi+1)+': '+t))});
-    p.units.forEach((u,i)=>{if(+u.qty>0&&!(cab[+u.wall]&&cab[+u.wall].on))warn.push((i+1)+'. '+(u.name||TYPES[u.type].n)+' is on wall '+(+u.wall+1)+', which has no cabinets ticked in the room plan.')});
-    cab.forEach((c,i)=>{const j=(i+1)%cab.length;if(!c.on||!cab[j].on||cab[j].align==='R'||!cornerOK(r,j))return;const Pi=placeUnits(wallProj(p,i),u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),dj=(p.units.find(u=>+u.wall===j&&+u.qty>0&&!ISW(u.type))||{}).d;if(!dj)return;
-      const end=Math.max(0,...Pi.floor.map(e=>e.x+(+e.u.w||0))),lim=wl[i].len-(+dj);if(end>lim+5)warn.push('Wall '+(i+1)+' runs '+fmt(end-lim)+' mm into the corner with wall '+(j+1)+'. Shorten it or start wall '+(i+1)+' from its right corner.')})}
+    p.units.forEach((u,i)=>{if(+u.qty>0&&!(cab[+u.wall]&&cab[+u.wall].on))warn.push((i+1)+'. '+(u.name||TYPES[u.type].n)+' is on wall '+(+u.wall+1)+', which has no cabinets ticked in the room plan.')})}
   else wallChecks(p,warn);
   mats.forEach(x=>{if(x.nest.over.length)warn.push(x.nest.over.length+' part(s) too big for a '+x.b.L+' × '+x.b.W+' '+x.b.name+' sheet.')});
   // money
@@ -593,7 +591,13 @@ function placeUnits(p,filter=u=>true){
     p.units.forEach((u,i)=>{if(!mine(u,wi))return;for(let j=0;j<Math.max(0,Math.round(+u.qty||0));j++)(ISW(u.type)?wall:floor).push({u,i})});
     // starting from the right corner: leave room for the next wall's run, which keeps that corner
     const owns=c[nx]&&c[nx].on&&c[nx].align!=='R'&&cornerOK(r,nx),first=wf=>{const u=p.units.find(u2=>mine(u2,nx)&&+u2.qty>0&&ISW(u2.type)===wf);return u?+u.d||0:0};
-    const R=c[wi]&&c[wi].align==='R',sF=R&&owns?first(false):0,sW=R&&owns?first(true):0;
+    const R=c[wi]&&c[wi].align==='R';let sF=R&&owns?first(false):0,sW=R&&owns?first(true):0;
+    // starting from the left corner: if the previous wall's run already reaches this corner, start past its depth
+    const pv=(wi-1+n)%n;if(!R&&c[pv]&&c[pv].on&&c[pv].align!=='R'&&cornerOK(r,wi)){
+      const on=(w2,wf)=>p.units.filter(u2=>mine(u2,w2)&&+u2.qty>0&&ISW(u2.type)===wf),run=us=>us.reduce((a,u2)=>a+(+u2.w||0)*Math.round(+u2.qty),0),lenP=wl[pv].len;
+      const pf=on(pv,false),pw=on(pv,true),myF=(on(wi,false)[0]||{}).d||0,myW=(on(wi,true)[0]||{}).d||0,lf=pf[pf.length-1],lw=pw[pw.length-1];
+      if(lf&&run(pf)>lenP-(+myF||560)+1){sF=+lf.d||0;if((LEGS.includes(lf.type)?100:0)+(+lf.h||0)>WY)sW=Math.max(sW,+lf.d||0)}
+      if(lw&&run(pw)>lenP-(+myW||300)+1)sW=Math.max(sW,+lw.d||0)}
     const tall=o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h||0)>WY,skip=(list,start,blocks)=>{let q=start;list.forEach(o=>{const w=+o.u.w||0;let moved=true;while(moved){moved=false;for(const b of blocks)if(q<b[1]&&q+w>b[0]){q=b[1];moved=true}}o.x=q;q+=w});return q};
     let q=sF;floor.forEach(o=>{o.x=q;q+=+o.u.w||0});const eF=q,eW=skip(wall,sW,floor.filter(tall).map(o=>[o.x,o.x+(+o.u.w||0)]));
     if(R)floor.concat(wall).forEach(o=>{o.x=len-o.x-(+o.u.w||0)});
@@ -1095,7 +1099,7 @@ const r=p.room;if(!r)return;const wl=roomWalls(roomPts(r)),A=wl[r.A];
   p.openings=r.openings.filter(o=>o.wall===r.A).map(o=>({type:o.type,x:Math.round(+o.off||0),w:+o.w||0,h:+o.h||0,sill:o.type==='door'?0:+o.sill||0}))}
 let wz=null;
 function wzOpen(mode){const p=P();
-  wz=mode==='edit'&&p.room?{mode,step:2,name:p.name,client:p.client,tpl:'',...structuredClone(p.room),cab:structuredClone(roomCab(p.room))}:
+  wz=mode==='edit'&&p.room?{mode,step:2,name:p.name,client:p.client,tpl:'',...structuredClone(p.room),cab:structuredClone(roomCab(p.room)).map(c=>c.on?{...c,man:true}:c)}:
      mode==='edit'?{mode,step:1,name:p.name,client:p.client,tpl:'',shape:'rect',P:{W:Math.max(1500,+p.wallW||3600),D:3000},H:+p.wallH||2400,openings:[],A:0,L:p.layout==='L'}:
      {mode:'new',step:1,name:'Project '+(st.projects.length+1),client:'',tpl:'',shape:'rect',P:{...SHAPES.rect.P},H:2400,openings:[],A:0,L:false};
   $('#wzTitle').textContent=mode==='edit'?'Room plan':'New project';$('#wzModal').hidden=false;wzRender()}
@@ -1149,7 +1153,7 @@ $('#wzBody').addEventListener('input',e=>{if(!wz)return;const t=e.target;
   if(t.dataset.p){wz.P[t.dataset.p]=+t.value||0;wzWallsTxt();wzPlan({dims:1,nums:1});return}
   if(t.id==='wz_H'){wz.H=+t.value||0;wzWallsTxt();return}
   if(t.id==='wz_name'){wz.name=t.value;return}if(t.id==='wz_client'){wz.client=t.value;return}
-  if(t.dataset.cw!=null){const c=wz.cab;c[+t.dataset.cw].on=t.checked;autoAlign(wz,c);wzRender();return}
+  if(t.dataset.cw!=null){const c=wz.cab,i=+t.dataset.cw;c[i].on=t.checked;if(wz.mode==='new')autoAlign(wz,c);else if(t.checked&&!c[i].man)c[i].align='L';wzRender();return}
   if(t.dataset.ca!=null){const c=wz.cab[+t.dataset.ca];c.align=t.value;c.man=true;wzRender();return}if(t.id==='wz_tpl'){wz.tpl=t.value;return}
   const r=t.closest('.oprow');if(r&&t.dataset.x){wz.sel=+r.dataset.i;const o=wz.openings[+r.dataset.i],k2=t.dataset.x;o[k2]=k2==='hinge'||k2==='swing'?t.value:+t.value||0;if(k2==='off'){const w=roomWalls(roomPts(wz))[o.wall];if(w&&wRef(w))o.off=w.len-(+t.value||0)-o.w}if(k2==='wall'||k2==='w'||k2==='off')wzClamp(o);if(k2==='wall'||k2==='hinge'){setTimeout(wzOpsRows,0)}wzPlan({dims:1,nums:1,drag:1,labels:1})}});
 $('#wzBody').addEventListener('change',e=>{if(wz&&e.target.closest('.oprow')&&e.target.dataset.x==='off')setTimeout(()=>{if(wz)wzOpsRows()},0)});
