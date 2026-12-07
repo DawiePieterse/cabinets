@@ -73,7 +73,7 @@ button:hover,.btn:hover{border-color:var(--ink)}
     <div class="figs" id="figs"></div>
   </div>
   <nav class="wrap tabs" id="tabs">
-    <a href="#units">Units</a><a href="#cutlist">Cut list</a><a href="#sheets">Board layout</a><a href="#hardware">Hardware</a><a href="#quote">Quote</a><a href="#setup">Setup</a>
+    <a href="#units">Units</a><a href="#cutlist">Cut list</a><a href="#sheets">Board layout</a><a href="#hardware">Hardware</a><a href="#quote">Quote</a><a href="#build">Construction</a><a href="#setup">Setup</a>
   </nav>
 </header>
 
@@ -202,6 +202,38 @@ th{font-size:13px;color:var(--mute);font-weight:600}
     </div>
     <div class="paper" id="paper"></div>
   </div>
+</section>
+
+<style>
+.xr .pn{fill:color-mix(in srgb,var(--ply) 32%,var(--card));stroke:var(--ink);stroke-width:1}
+.xr .sd{fill:color-mix(in srgb,var(--ply) 7%,var(--card));stroke:var(--ink);stroke-width:.8}
+.xr .fr{fill:color-mix(in srgb,var(--red) 5%,transparent);stroke:var(--red);stroke-width:1.3;stroke-dasharray:6 4}
+.xr .fs{fill:color-mix(in srgb,var(--red) 28%,var(--card));stroke:var(--red);stroke-width:1}
+.xr .bx{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--ink);stroke-width:.9;stroke-dasharray:3 2}
+.xr .rn{fill:var(--mute)}
+.xr .lg{fill:var(--ink);opacity:.7}
+.xr .hb{fill:var(--mute);opacity:.8}
+.xr .rl{stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.xr .hg{fill:none;stroke:var(--red);stroke-width:1.2}
+.xr .dm{fill:var(--mute);font-size:12px;font-family:Barlow,sans-serif}
+.xr .dl{stroke:var(--mute);stroke-width:.8}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:22px;height:12px;border-radius:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px;margin-top:18px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:8px;align-content:start}
+.cc h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cc h3 small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.cc .fig{height:clamp(230px,30vw,320px);background:var(--panel)}
+.cc table{font-size:14px}
+.cc td,.cc th{padding:4px 6px}
+.cc p{margin:0;font-size:14px;color:var(--mute)}
+</style>
+<section id="v-build" class="wrap" hidden>
+  <div class="head"><h2>Construction</h2><span class="mute">See-through view, to scale. Doors and drawer fronts dashed.</span></div>
+  <div class="fig xr" id="xrAll" style="height:clamp(260px,34vw,380px)"><svg id="xrAllSvg" role="img" aria-label="See-through view of all cabinets"></svg></div>
+  <div class="key"><span><i style="background:color-mix(in srgb,var(--ply) 32%,var(--card));border:1px solid var(--ink)"></i>Carcass board, cut edge</span><span><i style="border:1.5px dashed var(--red)"></i>Door / drawer front</span><span><i style="border:1px dashed var(--ink)"></i>Drawer box</span><span><i style="background:var(--mute)"></i>Runner / hardboard</span><span><i style="background:var(--red);height:3px"></i>Hanging rail</span><span><i style="border:1.2px solid var(--red);border-radius:50%;width:12px"></i>Hinge cup</span></div>
+  <div class="cards" id="buildCards"></div>
 </section>
 
 <style>
@@ -382,7 +414,7 @@ function compute(p){
   const cost=boards+cut+edgeC+hwT+assy+inst;
   const cab=(boards+cut+edgeC+assy)*mk,hwS=hwT*mk,instS=inst*mk,ext=p.extras.reduce((a,e)=>a+(+e.a||0),0);
   const sub=cab+hwS+instS+ext,vat=S.vatReg?sub*(+S.vat||0)/100:0;
-  return {rows,mats,hwRows,warn,nUnits,sheets,edgeM,money:{boards,cut,edgeC,hwT,assy,inst,cost,cab,hwS,instS,ext,sub,vat,total:sub+vat,profit:cab+hwS+instS-cost}};
+  return {raw,rows,mats,hwRows,warn,nUnits,sheets,edgeM,money:{boards,cut,edgeC,hwT,assy,inst,cost,cab,hwS,instS,ext,sub,vat,total:sub+vat,profit:cab+hwS+instS-cost}};
 }
 // guillotine packer, best short side fit; panel-saw friendly
 function pack(items,b){
@@ -551,16 +583,107 @@ function renderSetup(){
   $('#boardRows').innerHTML=S.boards.map((b,i)=>'<tr data-i="'+i+'"><td><input data-b="name" value="'+esc(b.name)+'" style="min-width:12em"></td><td><input data-b="t" type="number" value="'+esc(b.t)+'" style="width:5em"></td><td><input data-b="L" type="number" value="'+esc(b.L)+'" style="width:6em"></td><td><input data-b="W" type="number" value="'+esc(b.W)+'" style="width:6em"></td><td><input data-b="price" type="number" value="'+esc(b.price)+'" style="width:7em"></td><td><input data-b="grain" type="checkbox"'+(b.grain?' checked':'')+' style="width:20px;min-height:20px" aria-label="Grain"></td><td><button type="button" data-b="del"'+(S.boards.length<2?' disabled':'')+'>Remove</button></td></tr>').join('');
 }
 
-function derived(){C=compute(P());renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote()}
+
+// ---------- construction (see-through) ----------
+function lay(u,y0){
+  const t=+B(P().carcass).t||16,w=+u.w,h=+u.h,F=fronts(u),sec=(['bic','tall','open'].includes(u.type)&&w>1000)?2:1,sh=Math.max(0,+u.shelves||0),sw=(w-2*t-(sec-1)*t)/sec;
+  const dr=[];let top=y0+h-1.5;
+  for(let j=0;j<F.k;j++){const fb=top-F.dfH,bh=Math.max(70,Math.min(F.dfH-50,180));dr.push({ft:top,fb,by:Math.max(y0+t+4,fb+20),bh});top=fb-3}
+  const zoneTop=F.k?(F.n?dr[dr.length-1].by-10:y0+t):y0+h-t,shelves=[],rails=[];
+  for(let si=0;si<sec;si++){const xs=t+si*(sw+t);
+    if(u.type==='bic'&&+u.rail&&si===0){let low=zoneTop;for(let j=1;j<=sh;j++){const y=zoneTop-j*300-t;if(y>y0+t+300){shelves.push({xs,y});low=y}}rails.push({xs,y:low-60})}
+    else{const g=(zoneTop-(y0+t)-sh*t)/(sh+1);if(g>20)for(let j=1;j<=sh;j++)shelves.push({xs,y:y0+t+j*g+(j-1)*t})}}
+  return {t,w,h,F,sec,sw,shelves,rails,dr,doorTop:top};
+}
+function xray(u,X,Y,k,x,y0){
+  const L=lay(u,y0),{t,w,h,F}=L,d=+u.d;
+  const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
+  let g='';
+  if(LEGS.includes(u.type))g+=R(x+50,y0-100,40,100,'lg')+R(x+w-90,y0-100,40,100,'lg');
+  g+=R(x+t,y0+t,w-2*t,h-2*t,'sd');
+  g+=R(x,y0,t,h,'pn')+R(x+w-t,y0,t,h,'pn')+R(x+t,y0,w-2*t,t,'pn')+R(x+t,y0+h-t,w-2*t,t,'pn');
+  if(L.sec>1)g+=R(x+t+L.sw,y0+t,t,h-2*t,'pn');
+  L.shelves.forEach(s=>{g+=R(x+s.xs+1,s.y,L.sw-2,t,'pn')});
+  L.rails.forEach(r=>{g+='<line x1="'+X(x+r.xs+15)+'" x2="'+X(x+r.xs+L.sw-15)+'" y1="'+Y(r.y)+'" y2="'+Y(r.y)+'" class="rl"/>'});
+  const bw=w-2*t-26;
+  L.dr.forEach(dd=>{g+=R(x+t,dd.by+dd.bh/2-8,13,16,'rn')+R(x+w-t-13,dd.by+dd.bh/2-8,13,16,'rn')+R(x+t+13,dd.by,bw,dd.bh,'bx')+R(x+t+13,dd.by,t,dd.bh,'pn')+R(x+t+13+bw-t,dd.by,t,dd.bh,'pn')+R(x+t+13+t,dd.by,bw-2*t,3,'hb');
+    g+=R(x+1.5,dd.fb,F.Wf,F.dfH,'fr')});
+  if(u.type==='wall')g+=R(x+t+5,y0+h-t-45,30,40,'rn')+R(x+w-t-35,y0+h-t-45,30,40,'rn');
+  for(let di=0;di<F.n&&F.doorH>0;di++){const dx=x+1.5+di*(F.dw+3),db=L.doorTop-F.doorH;g+=R(dx,db,F.dw,F.doorH,'fr');
+    const hingeRight=!(F.n>1&&di%2===0),hcx=hingeRight?dx+F.dw-22.5:dx+22.5,nh=F.doorH<=900?2:F.doorH<=1600?3:4;
+    for(let j=0;j<nh;j++){const hy=db+100+j*(F.doorH-200)/(nh-1);g+='<circle cx="'+X(hcx)+'" cy="'+Y(hy)+'" r="'+Math.max(2,17.5*k)+'" class="hg"/>'}}
+  return g;
+}
+function sectionView(u,X,Y,k,x,y0){
+  const L=lay(u,y0),{t,h,F}=L,d=+u.d,ft=+B(P().front).t||16;
+  const R=(x1,y1,ww,hh,c)=>'<rect x="'+X(x1).toFixed(1)+'" y="'+Y(y1+hh).toFixed(1)+'" width="'+Math.max(.6,ww*k).toFixed(1)+'" height="'+Math.max(.6,hh*k).toFixed(1)+'" class="'+c+'"/>';
+  let g='';
+  if(LEGS.includes(u.type))g+=R(x+40,y0-100,40,100,'lg')+R(x+d-110,y0-100,40,100,'lg');
+  g+=R(x,y0,d,h,'sd')+R(x,y0,d,t,'pn');
+  RAILS.includes(u.type)?g+=R(x,y0+h-t,100,t,'pn')+R(x+d-100,y0+h-t,100,t,'pn'):g+=R(x,y0+h-t,d,t,'pn');
+  g+=R(x+d,y0,3,h,'hb');
+  L.shelves.forEach(s=>{g+=R(x+20,s.y,d-20,t,'pn')});
+  L.rails.forEach(r=>{g+='<circle cx="'+X(x+d/2)+'" cy="'+Y(r.y)+'" r="'+Math.max(3,12*k)+'" class="hg" style="stroke-width:2.5"/>'});
+  const rl=Math.min(550,Math.max(250,Math.floor((d-30)/50)*50));
+  L.dr.forEach(dd=>{g+=R(x+3,dd.by,rl,dd.bh,'bx')+R(x+3,dd.by+dd.bh/2-6,rl,12,'rn')+R(x-ft-1,dd.fb,ft,F.dfH,'fs')});
+  if(F.n&&F.doorH>0)g+=R(x-ft-1,L.doorTop-F.doorH,ft,F.doorH,'fs');
+  if(u.type==='wall')g+=R(x+d-35,y0+h-t-45,30,40,'rn');
+  return g;
+}
+function renderBuild(){
+  if($('#v-build').hidden)return;
+  const p=P(),units=p.units.filter(u=>+u.qty&&+u.w>=150&&+u.h>=150&&+u.d>=100);
+  // overview
+  const s=$('#xrAllSvg'),W=s.clientWidth,H=s.clientHeight;
+  if(W&&H){const floor=[],wall=[];units.forEach(u=>{const i=p.units.indexOf(u);for(let j=0;j<Math.round(+u.qty);j++)(u.type==='wall'?wall:floor).push({u,i})});
+    if(!floor.length&&!wall.length)s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="dm">No units yet</text>';
+    else{const run=Math.max(600,floor.reduce((a,o)=>a+(+o.u.w),0),wall.reduce((a,o)=>a+(+o.u.w),0)),top=Math.max(2300,...floor.map(o=>(LEGS.includes(o.u.type)?100:0)+(+o.u.h)),...wall.map(o=>1450+(+o.u.h)));
+      const k=Math.min((W-40)/run,(H-46)/top),ox=(W-run*k)/2,gy=H-30,X=v=>ox+v*k,Y=v=>gy-v*k;
+      let o='<line x1="10" x2="'+(W-10)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>',x=0;
+      floor.forEach(({u,i})=>{const y0=LEGS.includes(u.type)?100:0;o+=xray(u,X,Y,k,x,y0);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>';x+=+u.w});
+      x=0;wall.forEach(({u,i})=>{o+=xray(u,X,Y,k,x,1450);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>';x+=+u.w});
+      s.innerHTML=o}}
+  // cards
+  const box=$('#buildCards');
+  if(!units.length){box.innerHTML='';return}
+  const c=B(p.carcass),f=B(p.front),bk=B(p.back);
+  if(box.childElementCount!==units.length||box.dataset.sig!==units.map(u=>u.id).join()){
+    box.dataset.sig=units.map(u=>u.id).join();
+    box.innerHTML=units.map(u=>'<div class="cc" data-id="'+esc(u.id)+'"><h3></h3><div class="fig xr"><svg role="img"></svg></div><p class="nt"></p><div class="scroll"><table><thead><tr><th>Part</th><th class="num">L × W</th><th class="num">Qty</th><th>Edging</th><th>Board</th></tr></thead><tbody></tbody></table></div></div>').join('')}
+  units.forEach(u=>{
+    const i=p.units.indexOf(u),card=box.querySelector('.cc[data-id="'+CSS.escape(u.id)+'"]');if(!card)return;
+    const q=Math.round(+u.qty),w=+u.w,h=+u.h,d=+u.d,leg=LEGS.includes(u.type)?100:0,F=fronts(u);
+    card.querySelector('h3').innerHTML=esc((i+1)+'. '+(u.name||TYPES[u.type].n))+'<small>'+esc(w+' × '+h+' × '+d+' mm'+(q>1?' · ×'+q:''))+'</small>';
+    const sv=card.querySelector('svg'),W2=sv.clientWidth,H2=sv.clientHeight;
+    if(W2&&H2){const gap=60,k=Math.min((W2-40-20-gap)/(w+d+ft0()+3),(H2-20-36)/(h+leg)),tot=(w+gap/k+d+ft0()+3)*k,ox=(W2-tot)/2+12,gy=H2-34;
+      const X=v=>ox+v*k,Y=v=>gy-v*k,sx=w+gap/k+ft0()+1;
+      let o='<line x1="8" x2="'+(W2-8)+'" y1="'+gy+'" y2="'+gy+'" class="dl"/>'+xray(u,X,Y,k,0,leg)+sectionView(u,X,Y,k,sx,leg);
+      o+='<text x="'+X(w/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+w+' wide · inside '+(w-2*(+c.t||16))+'</text>';
+      o+='<text x="'+X(sx+d/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+d+' deep</text>';
+      o+='<text x="'+X(sx+d/2)+'" y="'+(gy+30)+'" text-anchor="middle" class="dm">Side section</text>';
+      o+='<text transform="translate('+(X(0)-8)+','+Y(leg+h/2)+') rotate(-90)" text-anchor="middle" class="dm">'+h+(leg?' + '+leg+' legs':'')+'</text>';
+      sv.innerHTML=o;sv.setAttribute('aria-label','See-through front and side section of '+(u.name||'unit'))}
+    const n=[];n.push('Carcass '+c.name+(RAILS.includes(u.type)?', two 100 mm top rails':', full top')+', confirmat-screwed; back '+bk.name+' pinned on.');
+    if(F.n||F.k)n.push('Fronts '+f.name+', full overlay, 3 mm gaps'+(F.n?', '+(F.doorH<=900?2:F.doorH<=1600?3:4)+' hinges per door':'')+'.');
+    if(F.k)n.push('Drawer boxes 16 mm with '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm ball-bearing runners, 13 mm each side.');
+    if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
+    if(u.type==='wall')n.push('Hung on two wall cabinet hangers.');
+    card.querySelector('.nt').textContent=n.join(' ');
+    card.querySelector('tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
+  });
+}
+const ft0=()=>+B(P().front).t||16;
+const roB=new ResizeObserver(()=>renderBuild());roB.observe($('#v-build'));
+function derived(){C=compute(P());renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();renderBuild()}
 function all(){renderTop();renderUnits();renderSetup();derived()}
 function changed(structural){save();if(structural){renderTop();renderUnits()}derived()}
 
 // ---------- tabs ----------
-const VIEWS=['units','cutlist','sheets','hardware','quote','setup'];
+const VIEWS=['units','cutlist','sheets','hardware','quote','build','setup'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'units';
   VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v});
   $$('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='units')requestAnimationFrame(elevation)}
+  if(v==='units')requestAnimationFrame(elevation);if(v==='build')requestAnimationFrame(renderBuild)}
 addEventListener('hashchange',route);
 
 // ---------- events ----------
