@@ -36,6 +36,7 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .mute{color:var(--mute)}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -133,7 +134,7 @@ main section[hidden]{display:none}
   <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button><button type="button" data-v="plan" aria-pressed="false">Plan</button></div></div>
   <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div></div>
   <div id="warnBox"></div>
-  <div class="opn" id="opnBox"><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Wall units</b><span class="lay"><label>Gap above worktop<input id="wallGap" type="number" inputmode="numeric" aria-label="Gap between worktop and wall units in mm">mm</label><span id="wyNote" class="mute" style="font-size:14px"></span></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div><div class="opnh"><b>Power &amp; plumbing</b><span><button type="button" id="svcP">+ Plug</button> <button type="button" id="svcW">+ Water</button> <button type="button" id="svcD">+ Waste</button></span></div><div id="svcList"></div></div>
+  <div class="opn" id="opnBox"><div class="opnh"><b>Room</b><span><span class="mute" id="roomNote" style="font-size:14px"></span> <button type="button" id="roomEdit">Room plan</button></span></div><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Wall units</b><span class="lay"><label>Gap above worktop<input id="wallGap" type="number" inputmode="numeric" aria-label="Gap between worktop and wall units in mm">mm</label><span id="wyNote" class="mute" style="font-size:14px"></span></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div><div class="opnh"><b>Power &amp; plumbing</b><span><button type="button" id="svcP">+ Plug</button> <button type="button" id="svcW">+ Water</button> <button type="button" id="svcD">+ Waste</button></span></div><div id="svcList"></div></div>
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
     <button type="button" data-add="drawer">+ Drawer pack</button>
@@ -323,17 +324,39 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .modal .wallpic svg{position:absolute;inset:0;width:100%;height:100%}
 .modal .btns{display:flex;justify-content:flex-end;gap:8px}
 </style>
-<div class="modal" id="npModal" hidden role="dialog" aria-modal="true" aria-labelledby="npTitle">
-  <form id="npForm">
-    <h3 id="npTitle">New project</h3>
-    <label class="fl">Project name<input id="np_name" required></label>
-    <label class="fl">Client<input id="np_client" placeholder="optional"></label>
-    <div class="wallpic"><svg id="npPic" aria-hidden="true"></svg></div>
-    <div class="row2"><label class="fl">Back wall width (mm)<input id="np_w" type="number" inputmode="numeric" min="300" value="3000" required></label><label class="fl">Back wall height (mm)<input id="np_h" type="number" inputmode="numeric" min="300" value="2400" required></label></div>
-    <div class="row2"><label class="fl">Layout<select id="np_lay"><option value="S">Straight, one wall</option><option value="L">L-shape, return on the left</option></select></label><label class="fl" id="np_wbl">Return wall length (mm)<input id="np_wb" type="number" inputmode="numeric" value="2400"></label></div>
-    <label class="fl">Start with<select id="np_tpl"></select></label>
-    <div class="btns"><button type="button" id="npCancel">Cancel</button><button type="submit" class="pri">Create project</button></div>
-  </form>
+<style>
+.wz{background:var(--bg);border-radius:10px;padding:clamp(14px,2.5vw,22px);width:min(1020px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.wzh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps li{font-size:14px;padding:4px 10px;border-radius:20px;background:var(--panel);color:var(--mute)}
+.steps li.on{background:var(--bar);color:#fff}
+.steps li.done{color:var(--ink)}
+.wzg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.wzplan{position:relative;height:clamp(260px,52vh,460px);background:var(--panel);border-radius:8px;touch-action:none}
+.wzplan svg{position:absolute;inset:0;width:100%;height:100%}
+.wzside{display:grid;gap:10px;align-content:start}
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.shapes button{display:grid;gap:6px;justify-items:center;padding:14px 8px;min-height:150px;font-weight:600;background:var(--card)}
+.shapes button svg{width:110px;height:90px}
+.shapes button[aria-pressed=true]{border:2px solid var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:8px;align-items:center;font-size:15px}
+.wrow span{color:var(--mute);font-size:14px}
+.oprow{background:var(--panel);border-radius:8px;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.oprow b{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.oprow label{display:grid;font-size:12px;color:var(--mute);gap:2px}
+.oprow input,.oprow select{min-height:38px;padding:6px 8px}
+.wzerr{color:var(--red);font-size:14px;min-height:1.2em}
+.wz .btns{display:flex;gap:8px;align-items:center}
+.drag{cursor:grab}
+@media(max-width:760px){.wzg{grid-template-columns:minmax(0,1fr)}.wzplan{height:300px}}
+</style>
+<div class="modal" id="wzModal" hidden role="dialog" aria-modal="true" aria-labelledby="wzTitle">
+  <div class="wz">
+    <div class="wzh"><h3 id="wzTitle">New project</h3><ol class="steps" id="wzSteps"><li>1 Shape</li><li>2 Dimensions</li><li>3 Windows &amp; doors</li><li>4 Cabinet walls</li></ol></div>
+    <div id="wzBody"></div>
+    <div class="wzerr" id="wzErr" role="alert"></div>
+    <div class="btns"><button type="button" id="wzCancel">Cancel</button><span style="flex:1"></span><button type="button" id="wzBack">Back</button><button type="button" class="pri" id="wzNext">Next</button></div>
+  </div>
 </div>
 
 <script>
@@ -560,15 +583,19 @@ function planView(s,W,H,p,PL){
   const rc=(e,ext=0)=>{const w=+e.u.w,d=(+e.u.d||0)+ext;return e.b?[0,e.s,d,w]:[e.x,0,w,d]};
   const doors=(p.openings||[]).filter(o=>o.type==='door');
   const mx=Math.max(900,wW,PL.runF,PL.runW,...all.map(e=>{const r=rc(e);return r[0]+r[2]})),my=Math.max(900,wBW,...all.map(e=>{const r=rc(e,20);return r[1]+r[3]}),...doors.map(o=>+o.w||0));
-  const pad=28,k=Math.min((W-2*pad)/(mx+T+60),(H-2*pad-34)/(my+T+40)),ox=(W-(mx+T+60)*k)/2+(T+30)*k,oy=pad+20+(T+20)*k;
+  const rm=p.room,rw=rm?roomWalls(roomPts(rm)):null,A0=rm?rw[rm.A]:null,LC=q=>[(q[0]-A0.a[0])*A0.t[0]+(q[1]-A0.a[1])*A0.t[1],(q[0]-A0.a[0])*A0.n[0]+(q[1]-A0.a[1])*A0.n[1]],lp=rm?roomPts(rm).map(LC):[];
+  const mnx=Math.min(0,...lp.map(q=>q[0])),mny=Math.min(0,...lp.map(q=>q[1])),MX=Math.max(mx,...lp.map(q=>q[0])),MY=Math.max(my,...lp.map(q=>q[1]));
+  const spX=rm?MX-mnx+2*T+340:mx+T+60,spY=rm?MY-mny+2*T+300:my+T+40;
+  const pad=28,k=Math.min((W-2*pad)/spX,(H-2*pad-34)/spY),ox=(W-spX*k)/2+(rm?T+170-mnx:T+30)*k,oy=pad+20+(rm?T+150-mny:T+20)*k;
   const X=v=>ox+v*k,Y=v=>oy+v*k,R=(a,b,c,d,fill,st,ex='')=>'<rect x="'+X(a).toFixed(1)+'" y="'+Y(b).toFixed(1)+'" width="'+Math.max(.5,c*k).toFixed(1)+'" height="'+Math.max(.5,d*k).toFixed(1)+'" fill="'+fill+'" stroke="'+st+'"'+ex+'/>';
   const FC='color-mix(in srgb,var(--ply) 22%,var(--card))',G='color-mix(in srgb,var(--mute) 22%,var(--card))';
   let o='';
+  if(rm)o+=roomSvg(roomPts(rm),rm.openings,q=>{const l=LC(q);return [X(l[0]),Y(l[1])]},k,{dims:1,labels:W>=520});
   // walls
-  o+=R(isL?-T:0,-T,(wW||mx)+(isL?T:0),T,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
-  if(isL)o+=R(-T,0,T,wBW||my,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
+  if(!rm)o+=R(isL?-T:0,-T,(wW||mx)+(isL?T:0),T,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
+  if(isL&&!rm)o+=R(-T,0,T,wBW||my,'color-mix(in srgb,var(--ink) 75%,var(--card))','none');
   // openings
-  (p.openings||[]).forEach((op,oi)=>{const a=+op.x||0,w=+op.w||0;if(!w)return;
+  (rm?[]:p.openings||[]).forEach((op,oi)=>{const a=+op.x||0,w=+op.w||0;if(!w)return;
     if(op.type==='door'){o+=R(a,-T,w,T,'var(--bg)','none')+'<path d="M'+X(a)+','+Y(0)+' L'+X(a)+','+Y(w)+' A'+(w*k)+','+(w*k)+' 0 0 0 '+X(a+w)+','+Y(0)+'" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 3"/><line x1="'+X(a)+'" y1="'+Y(0)+'" x2="'+X(a)+'" y2="'+Y(w)+'" stroke="var(--ink)" stroke-width="2"/>'}
     else o+=R(a,-T*.75,w,T*.5,'color-mix(in srgb,#5aa0ff 45%,var(--card))','var(--ink)',' stroke-width=".8"');
     if(w*k>40)o+='<text x="'+X(a+w/2)+'" y="'+(Y(-T)-5)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+oName(p.openings,oi)+'</text>'});
@@ -582,8 +609,8 @@ function planView(s,W,H,p,PL){
     if(Math.min(r[2],r[3])*k>16)o+='<text x="'+X(r[0]+r[2]/2)+'" y="'+(Y(r[1]+r[3]/2)+4)+'" text-anchor="middle" font-size="11" fill="var(--ply)">'+(e.i+1)+'</text>'});
   (p.services||[]).forEach((sv,si)=>{const onB=isL&&sv.wall==='B',v=+sv.x||0,dy={power:-2,water:12,waste:26}[sv.type]||0;o+=svcMark(sv,onB?X(40):X(v),onB?Y(v):Y(40)+(onB?0:dy*.0),0,W>=520?sName(p.services,si):'',onB?0:dy)});
   // dimensions
-  if(wW)o+='<text x="'+X(wW/2)+'" y="'+(Y(-T)-((p.openings||[]).length?22:6))+'" text-anchor="middle" font-size="12" fill="var(--mute)">Back wall '+fmt(wW)+' mm</text>';
-  if(isL&&wBW)o+='<text transform="translate('+(X(-T)-8)+','+Y(wBW/2)+') rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">Return wall '+fmt(wBW)+' mm</text>';
+  if(wW&&!rm)o+='<text x="'+X(wW/2)+'" y="'+(Y(-T)-((p.openings||[]).length?22:6))+'" text-anchor="middle" font-size="12" fill="var(--mute)">Back wall '+fmt(wW)+' mm</text>';
+  if(isL&&wBW&&!rm)o+='<text transform="translate('+(X(-T)-8)+','+Y(wBW/2)+') rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">Return wall '+fmt(wBW)+' mm</text>';
   o+='<text x="'+(W-10)+'" y="'+(H-10)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(W<560?'Plan · dashed: wall units':'Plan from above · solid: floor units · dashed: wall units · red: fronts')+'</text>';
   s.innerHTML=o;
 }
@@ -701,11 +728,13 @@ function renderUnits(){
     (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':'<span></span>')+
     '<div class="act"><button type="button" data-a="up" aria-label="Move up">↑</button><button type="button" data-a="dup">Copy</button><button type="button" data-a="del">Remove</button></div></div>').join('');
 }
-function renderOpenings(){const p=P(),L=p.openings||[];$('#layoutSel').value=p.layout==='L'?'L':'S';if(document.activeElement!==$('#wallGap'))$('#wallGap').value=p.wallGap===undefined||p.wallGap===''?600:p.wallGap;$('#wbLab').hidden=p.layout!=='L';if(document.activeElement!==$('#wallBW'))$('#wallBW').value=+p.wallBW||'';
+function renderOpenings(){const p=P(),L=p.openings||[],hasR=!!p.room;
+  ['wallW','wallH','layoutSel','wallBW','opnWin','opnDoor'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=hasR;el.title=hasR?'Set by the room plan':''}});
+  $('#roomEdit').textContent=hasR?'Edit room plan':'Draw room plan';$('#roomNote').textContent=hasR?SHAPES[p.room.shape].n+' room, cabinets on wall '+(p.room.A+1)+(p.layout==='L'?' and '+(prevW(p.room,p.room.A)+1):''):'';$('#layoutSel').value=p.layout==='L'?'L':'S';if(document.activeElement!==$('#wallGap'))$('#wallGap').value=p.wallGap===undefined||p.wallGap===''?600:p.wallGap;$('#wbLab').hidden=p.layout!=='L';if(document.activeElement!==$('#wallBW'))$('#wallBW').value=+p.wallBW||'';
   $('#opnList').innerHTML=L.length?L.map((o,i)=>'<div class="orow" data-i="'+i+'"><b>'+oName(L,i)+'</b>'+
     '<label>From left<input type="number" inputmode="numeric" data-o="x" value="'+esc(o.x)+'"></label><label>Width<input type="number" inputmode="numeric" data-o="w" value="'+esc(o.w)+'"></label><label>Height<input type="number" inputmode="numeric" data-o="h" value="'+esc(o.h)+'"></label>'+
     (o.type==='door'?'<span></span>':'<label>Sill height<input type="number" inputmode="numeric" data-o="sill" value="'+esc(o.sill)+'"></label>')+
-    '<button type="button" data-o="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">None yet. Add windows and doors so the drawing and the fit checks allow for them. Sizes in mm.</span>'}
+    (hasR?'<span></span>':'<button type="button" data-o="del">Remove</button>')+'</div>').join(''):'<span class="mute" style="font-size:14px">None yet. Add windows and doors so the drawing and the fit checks allow for them. Sizes in mm.</span>'}
 function renderServices(){const p=P(),L=p.services||[],isL=p.layout==='L';
   $('#svcList').innerHTML=L.length?L.map((o,i)=>'<div class="orow" data-i="'+i+'"><b>'+sName(L,i)+'</b>'+
     '<label>'+(isL&&o.wall==='B'?'From corner':'From left')+'<input type="number" inputmode="numeric" data-s="x" value="'+esc(o.x)+'"></label><label>Height<input type="number" inputmode="numeric" data-s="h" value="'+esc(o.h)+'"></label>'+
@@ -935,6 +964,8 @@ $('#ulist').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   changed(true)});
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);P().units.push(mkUnit(b.dataset.add));changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
 $('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
+$('#roomEdit').addEventListener('click',()=>wzOpen('edit'));
+$('#opnList').addEventListener('focusin',e=>{if(P().room&&e.target.tagName==='INPUT'){e.target.blur();toast('Edit windows and doors in the room plan')}});
 $('#layoutSel').addEventListener('change',e=>{snap(true);const p=P();p.layout=e.target.value;if(p.layout==='L'&&!+p.wallBW)p.wallBW=2400;changed(true);toast(p.layout==='L'?'L-shape: set each unit to wall A or B':'Straight layout')});
 $('#wallGap').addEventListener('input',e=>{snap();P().wallGap=e.target.value===''?'':Math.max(0,+e.target.value||0);changed(false)});
 $('#wallBW').addEventListener('input',e=>{snap();P().wallBW=Math.max(0,+e.target.value||0);changed(false)});
@@ -952,21 +983,122 @@ $('#tplSel').innerHTML=Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').jo
 $('#tplAdd').addEventListener('click',()=>{snap(true);const p=P(),T=TPL[$('#tplSel').value];if(T.some(a=>a[10]==='B')&&p.layout!=='L'){p.layout='L';if(!+p.wallBW)p.wallBW=2000}T.forEach(a=>p.units.push(fromTpl(a)));changed(true);toast('Added '+$('#tplSel').value)});
 
 $('#projSel').addEventListener('change',e=>{st.cur=e.target.value;changed(true)});
-const npPic=()=>{const sv=$('#npPic'),W=sv.clientWidth,H=sv.clientHeight,w=+$('#np_w').value||0,h=+$('#np_h').value||0;if(!W||!H||!w||!h){sv.innerHTML='';return}
-  const k=Math.min((W-80)/w,(H-40)/h),x0=(W-w*k)/2,y0=(H-h*k)/2;
-  sv.innerHTML='<rect x="'+x0+'" y="'+y0+'" width="'+w*k+'" height="'+h*k+'" fill="var(--card)" stroke="var(--ply)" stroke-width="2"/><line x1="'+(x0-10)+'" x2="'+(x0+w*k+10)+'" y1="'+(y0+h*k)+'" y2="'+(y0+h*k)+'" stroke="var(--ink)" stroke-width="2"/><text x="'+(W/2)+'" y="'+(y0-6)+'" text-anchor="middle" font-size="13" fill="var(--mute)">'+fmt(w)+' mm</text><text transform="translate('+(x0-8)+','+(H/2)+') rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">'+fmt(h)+' mm</text>'};
-$('#np_tpl').innerHTML='<option value="">Empty, no units</option>'+Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').join('');
-['np_w','np_h'].forEach(id=>$('#'+id).addEventListener('input',npPic));
-$('#np_lay').addEventListener('change',e=>{$('#np_wbl').style.visibility=e.target.value==='L'?'visible':'hidden'});
-const npClose=()=>{$('#npModal').hidden=true;$('#projNew').focus()};
-$('#projNew').addEventListener('click',()=>{$('#np_name').value='Project '+(st.projects.length+1);$('#np_client').value='';$('#np_w').value=3000;$('#np_h').value=2400;$('#np_tpl').value='';$('#np_lay').value='S';$('#np_wbl').style.visibility='hidden';$('#npModal').hidden=false;requestAnimationFrame(()=>{npPic();$('#np_name').select()})});
-$('#npCancel').addEventListener('click',npClose);
-$('#npModal').addEventListener('click',e=>{if(e.target.id==='npModal')npClose()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#npModal').hidden)npClose()});
-$('#npForm').addEventListener('submit',e=>{e.preventDefault();snap(true);const p=newProject($('#np_name').value.trim()||'New project');p.client=$('#np_client').value.trim();p.wallW=Math.max(0,+$('#np_w').value||0);p.wallH=Math.max(0,+$('#np_h').value||0);
-  p.layout=$('#np_lay').value;p.wallBW=p.layout==='L'?Math.max(0,+$('#np_wb').value||0):0;
-  const t=$('#np_tpl').value;if(t&&TPL[t]){p.units=TPL[t].map(fromTpl);if(TPL[t].some(a=>a[10]==='B')&&p.layout!=='L'){p.layout='L';p.wallBW=p.wallBW||2000}}
-  st.projects.push(p);st.cur=p.id;$('#npModal').hidden=true;changed(true);location.hash='#units';toast('Project created')});
+
+// ---------- room shapes and the new-project wizard ----------
+const SHAPES={
+  rect:{n:'Rectangle',P:{W:3600,D:3000},pts:P=>[[0,0],[P.W,0],[P.W,P.D],[0,P.D]],f:[['W','Wall 1 and 3, width',0],['D','Wall 2 and 4, depth',1]]},
+  L:{n:'L-shaped',P:{W:4000,D:3500,a:1500,b:1200},pts:P=>[[P.a,0],[P.W,0],[P.W,P.D],[0,P.D],[0,P.b],[P.a,P.b]],f:[['W','Wall 3, full width',2],['D','Wall 2, full depth',1],['a','Wall 5, step across',4],['b','Wall 6, step down',5]]},
+  cut:{n:'Angled corner',P:{W:4000,D:3200,cx:1000,cy:1000},pts:P=>[[P.cx,0],[P.W,0],[P.W,P.D],[0,P.D],[0,P.cy]],f:[['W','Wall 3, full width',2],['D','Wall 2, full depth',1],['cx','Corner cut along the top',-1],['cy','Corner cut down the side',-1]]},
+  bay:{n:'With alcove',P:{W:3600,D:3000,bw:1600,bd:900,bx:1000},pts:P=>[[0,P.bd],[P.bx,P.bd],[P.bx,0],[P.bx+P.bw,0],[P.bx+P.bw,P.bd],[P.W,P.bd],[P.W,P.bd+P.D],[0,P.bd+P.D]],f:[['W','Wall 7, room width',6],['D','Wall 6, room depth',5],['bw','Wall 3, alcove width',2],['bd','Wall 2, alcove depth',1],['bx','Wall 1, to the alcove',0]]},
+  notch:{n:'With chimney breast',P:{W:4000,D:3200,nw:800,nd:600,nx:1600},pts:P=>[[0,0],[P.nx,0],[P.nx,P.nd],[P.nx+P.nw,P.nd],[P.nx+P.nw,0],[P.W,0],[P.W,P.D],[0,P.D]],f:[['W','Wall 7, room width',6],['D','Wall 6, room depth',5],['nw','Wall 3, breast width',2],['nd','Wall 2, breast depth',1],['nx','Wall 1, to the breast',0]]}
+};
+const roomPts=r=>SHAPES[r.shape].pts(r.P);
+const roomWalls=pts=>pts.map((a,i)=>{const b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;return {a,b,len,t:[dx/len,dy/len],n:[-dy/len,dx/len]}});
+const rName=(L,i)=>{const t=L[i].type;return (t==='door'?'Door ':'Window ')+L.slice(0,i+1).filter(o=>o.type===t).length};
+const prevW=(r,i)=>(i-1+roomPts(r).length)%roomPts(r).length;
+function cornerOK(r,i){const wl=roomWalls(roomPts(r)),a=wl[prevW(r,i)],b=wl[i];return Math.abs(a.t[0]*b.t[0]+a.t[1]*b.t[1])<.01&&(a.t[0]*b.t[1]-a.t[1]*b.t[0])>0}
+// draw a room: thick walls outside the line, openings through the wall, door swings, optional dimensions and wall numbers
+function roomSvg(pts,ops,M,k,o2={}){
+  const T=110,wl=roomWalls(pts),f=q=>M(q).map(v=>v.toFixed(1)).join(','),path='M'+pts.map(f).join(' L')+' Z';let g='';
+  g+='<path d="'+path+'" fill="none" stroke="color-mix(in srgb,var(--ink) 78%,var(--card))" stroke-width="'+(2*T*k).toFixed(1)+'" stroke-linejoin="miter"/><path d="'+path+'" fill="var(--card)" stroke="var(--ink)" stroke-width=".6"/>';
+  (o2.hl||[]).forEach(([i,lab,col])=>{const w=wl[i];if(!w)return;const p1=M([w.a[0]+w.n[0]*60,w.a[1]+w.n[1]*60]),p2=M([w.b[0]+w.n[0]*60,w.b[1]+w.n[1]*60]),m=M([(w.a[0]+w.b[0])/2+w.n[0]*240,(w.a[1]+w.b[1])/2+w.n[1]*240]);
+    g+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/><text x="'+m[0]+'" y="'+(m[1]+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+col+'">'+lab+'</text>'});
+  ops.forEach((op,i)=>{const w=wl[op.wall];if(!w)return;const s0=Math.max(0,+op.off||0),s1=Math.min(w.len,s0+(+op.w||0));if(s1<=s0)return;
+    const Pt=sv=>[w.a[0]+w.t[0]*sv,w.a[1]+w.t[1]*sv],out=(q,d)=>[q[0]-w.n[0]*d,q[1]-w.n[1]*d],poly=[Pt(s0),Pt(s1),out(Pt(s1),T),out(Pt(s0),T)];
+    const pp=poly.map(f).join(' '),drag=o2.drag?' class="drag" data-op="'+i+'"':'';
+    if(op.type==='door'){g+='<polygon points="'+pp+'" fill="var(--card)" stroke="none"'+drag+'/>';
+      const hs=op.hinge==='R'?s1:s0,os=op.hinge==='R'?s0:s1,hp=Pt(hs),r=s1-s0,dir=[w.t[0]*Math.sign(os-hs),w.t[1]*Math.sign(os-hs)],arc=[];
+      for(let j=0;j<=12;j++){const th=j/12*Math.PI/2;arc.push([hp[0]+r*(Math.cos(th)*w.n[0]+Math.sin(th)*dir[0]),hp[1]+r*(Math.cos(th)*w.n[1]+Math.sin(th)*dir[1])])}
+      g+='<polyline points="'+arc.map(f).join(' ')+'" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"'+(o2.drag?' style="pointer-events:none"':'')+'/><line x1="'+f(hp).split(',')[0]+'" y1="'+f(hp).split(',')[1]+'" x2="'+f(arc[0]).split(',')[0]+'" y2="'+f(arc[0]).split(',')[1]+'" stroke="var(--ink)" stroke-width="2"/>'}
+    else g+='<polygon points="'+pp+'" fill="color-mix(in srgb,#5aa0ff 50%,var(--card))" stroke="var(--ink)" stroke-width=".8"'+drag+'/>';
+    if(o2.drag)g+='<polygon points="'+[out(Pt(s0),-250),out(Pt(s1),-250),out(Pt(s1),T+60),out(Pt(s0),T+60)].map(f).join(' ')+'" fill="transparent" class="drag" data-op="'+i+'"/>';
+    if(o2.labels){const m=M(out(Pt((s0+s1)/2),-230));g+='<text x="'+m[0].toFixed(1)+'" y="'+(m[1]+4).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none">'+rName(ops,i)+'</text>'}});
+  if(o2.dims)wl.forEach((w,i)=>{const mid=[(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2],q1=[w.a[0]+w.t[0]*w.len*.22,w.a[1]+w.t[1]*w.len*.22],o1=M([mid[0]-w.n[0]*(T+90),mid[1]-w.n[1]*(T+90)]),o3=M([q1[0]+w.n[0]*260,q1[1]+w.n[1]*260]),sx=M([0,0]),sx2=M([w.n[0],w.n[1]]),nx=sx2[0]-sx[0],ny=sx2[1]-sx[1],nl=Math.hypot(nx,ny)||1,anc=Math.abs(nx/nl)>.7?(nx>0?'end':'start'):'middle',dy=Math.abs(ny/nl)>.7?(ny>0?-4:14):4;
+    g+='<text x="'+o1[0].toFixed(1)+'" y="'+(o1[1]+dy).toFixed(1)+'" text-anchor="'+anc+'" font-size="12" fill="var(--mute)" style="pointer-events:none">'+fmt(w.len)+'</text>';
+    if(o2.nums)g+='<circle cx="'+o3[0].toFixed(1)+'" cy="'+o3[1].toFixed(1)+'" r="11" fill="var(--bar)"/><text x="'+o3[0].toFixed(1)+'" y="'+(o3[1]+4).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none">'+(i+1)+'</text>'});
+  return g}
+// copy the room plan into the cabinet model: wall A size, return wall, openings on wall A
+function applyRoom(p){const r=p.room;if(!r)return;const wl=roomWalls(roomPts(r)),A=wl[r.A];
+  p.wallW=Math.round(A.len);p.wallH=+r.H||2400;p.layout=r.L&&cornerOK(r,r.A)?'L':'S';p.wallBW=p.layout==='L'?Math.round(wl[prevW(r,r.A)].len):0;
+  p.openings=r.openings.filter(o=>o.wall===r.A).map(o=>({type:o.type,x:Math.round(+o.off||0),w:+o.w||0,h:+o.h||0,sill:o.type==='door'?0:+o.sill||0}))}
+let wz=null;
+function wzOpen(mode){const p=P();
+  wz=mode==='edit'&&p.room?{mode,step:2,name:p.name,client:p.client,tpl:'',...structuredClone(p.room)}:
+     mode==='edit'?{mode,step:1,name:p.name,client:p.client,tpl:'',shape:'rect',P:{W:Math.max(1500,+p.wallW||3600),D:3000},H:+p.wallH||2400,openings:[],A:0,L:p.layout==='L'}:
+     {mode:'new',step:1,name:'Project '+(st.projects.length+1),client:'',tpl:'',shape:'rect',P:{...SHAPES.rect.P},H:2400,openings:[],A:0,L:false};
+  $('#wzTitle').textContent=mode==='edit'?'Room plan':'New project';$('#wzModal').hidden=false;wzRender()}
+const wzClose=()=>{$('#wzModal').hidden=true;wz=null};
+function wzCheck(){const pts=roomPts(wz),wl=roomWalls(pts);
+  for(const [k] of SHAPES[wz.shape].f)if(!(+wz.P[k]>0))return 'Fill in every measurement.';
+  if(wl.some(w=>w.len<300))return 'One of the walls works out shorter than 300 mm. Check the measurements.';
+  if(pts.some(q=>q[0]<-.5||q[1]<-.5)||(wz.shape==='L'&&(wz.P.a>=wz.P.W||wz.P.b>=wz.P.D))||(wz.shape==='cut'&&(wz.P.cx>=wz.P.W||wz.P.cy>=wz.P.D))||((wz.shape==='bay'||wz.shape==='notch')&&((wz.P.bx??wz.P.nx)+(wz.P.bw??wz.P.nw)>=wz.P.W)))return 'Those measurements do not make a closed room. Check the parts against the full width and depth.';
+  if(!(+wz.H>=1500))return 'Room height must be at least 1 500 mm.';
+  return ''}
+function wzPlan(o2){const sv=$('#wzSvg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;const pts=roomPts(wz);
+  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),mnx=Math.min(...xs),mny=Math.min(...ys),sx=Math.max(...xs)-mnx,sy=Math.max(...ys)-mny,pad=48,k=Math.min((W-2*pad)/sx,(H-2*pad)/sy),ox=(W-sx*k)/2-mnx*k,oy=(H-sy*k)/2-mny*k;
+  wz.M={ox,oy,k};sv.innerHTML=roomSvg(pts,wz.openings,q=>[ox+q[0]*k,oy+q[1]*k],k,o2)}
+const shapeIcon=key=>{const pts=SHAPES[key].pts(SHAPES[key].P),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),s=Math.max(Math.max(...xs),Math.max(...ys)),k=90/s,ox=(110-Math.max(...xs)*k)/2,oy=(90-Math.max(...ys)*k)/2;
+  return '<svg viewBox="0 0 110 90" aria-hidden="true"><polygon points="'+pts.map(q=>(ox+q[0]*k).toFixed(1)+','+(oy+q[1]*k).toFixed(1)).join(' ')+'" fill="color-mix(in srgb,var(--mute) 30%,var(--card))" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>'};
+function wzRender(){if(!wz)return;const b=$('#wzBody'),sh=SHAPES[wz.shape],wl=roomWalls(roomPts(wz));
+  $$('#wzSteps li').forEach((li,i)=>{li.className=i+1===wz.step?'on':i+1<wz.step?'done':''});
+  $('#wzBack').hidden=wz.step===1||(wz.mode==='edit'&&wz.step===1);$('#wzNext').textContent=wz.step<4?'Next':wz.mode==='edit'?'Save room plan':'Create project';$('#wzErr').textContent='';
+  if(wz.step===1){b.innerHTML=(wz.mode==='new'?'<div class="row2" style="margin-bottom:12px"><label class="fl">Project name<input id="wz_name" value="'+esc(wz.name)+'"></label><label class="fl">Client<input id="wz_client" value="'+esc(wz.client)+'" placeholder="optional"></label></div>':'')+
+    '<p style="margin:0 0 10px;font-weight:600">Choose the shape of the kitchen</p><div class="shapes">'+Object.entries(SHAPES).map(([k2,v])=>'<button type="button" data-shape="'+k2+'" aria-pressed="'+(k2===wz.shape)+'">'+shapeIcon(k2)+v.n+'</button>').join('')+'</div>'}
+  else if(wz.step===2){b.innerHTML='<div class="wzg"><div class="wzplan"><svg id="wzSvg" role="img" aria-label="Room plan with wall numbers and lengths"></svg></div><div class="wzside"><b>Measurements in mm</b>'+
+    sh.f.map(([k2,l])=>'<label class="wrow">'+l+'<input type="number" inputmode="numeric" data-p="'+k2+'" value="'+esc(wz.P[k2])+'"></label>').join('')+
+    '<label class="wrow">Room height<input type="number" inputmode="numeric" id="wz_H" value="'+esc(wz.H)+'"></label><div id="wzWalls" class="mute" style="font-size:14px"></div><p class="mute" style="font-size:13px;margin:0">Walls are numbered clockwise from the top left. Walls not in the list work themselves out.</p></div></div>';
+    wzWallsTxt();requestAnimationFrame(()=>wzPlan({dims:1,nums:1}))}
+  else if(wz.step===3){b.innerHTML='<div class="wzg"><div class="wzplan"><svg id="wzSvg" role="img" aria-label="Room plan, drag windows and doors along the walls"></svg></div><div class="wzside"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="wzAddW">+ Window</button><button type="button" id="wzAddD">+ Door</button></div><p class="mute" style="font-size:13px;margin:0">Drag them along the walls on the plan, or type the sizes. Distances run from the left end of the wall, standing in the room facing it.</p><div id="wzOps" style="display:grid;gap:8px"></div></div></div>';
+    wzOpsRows();requestAnimationFrame(()=>wzPlan({dims:1,nums:1,drag:1,labels:1}))}
+  else{const opts=wl.map((w,i)=>'<option value="'+i+'"'+(i===wz.A?' selected':'')+'>Wall '+(i+1)+' · '+fmt(w.len)+' mm</option>').join(''),ok=cornerOK(wz,wz.A),pv=prevW(wz,wz.A);
+    if(!ok)wz.L=false;
+    b.innerHTML='<div class="wzg"><div class="wzplan"><svg id="wzSvg" role="img" aria-label="Room plan with the cabinet walls marked"></svg></div><div class="wzside"><label class="fl">Main cabinet run (wall A)<select id="wz_A">'+opts+'</select></label>'+
+      '<label class="fl" style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="wz_L" style="width:20px;min-height:20px"'+(wz.L?' checked':'')+(ok?'':' disabled')+'>L-shape: also a return run on wall '+(pv+1)+' (wall B)</label>'+
+      (ok?'':'<p class="mute" style="font-size:13px;margin:0">No square inside corner at the left end of wall '+(wz.A+1)+', so no return run there. To run along two walls, pick the right-hand one of the pair as wall A.</p>')+
+      (wz.mode==='new'?'<label class="fl">Start with<select id="wz_tpl"><option value="">Empty, no units</option>'+Object.keys(TPL).map(k2=>'<option'+(k2===wz.tpl?' selected':'')+'>'+esc(k2)+'</option>').join('')+'</select></label>':'')+
+      '<p class="mute" style="font-size:13px;margin:0">Windows and doors on wall A appear on the front and 3D drawings and are checked against the units. All of them show on the plan.</p></div></div>';
+    requestAnimationFrame(()=>wzPlan({dims:1,nums:1,labels:1,hl:[[wz.A,'A','var(--red)']].concat(wz.L?[[pv,'B','#3d8bff']]:[])}))}
+}
+function wzWallsTxt(){const el=$('#wzWalls');if(!el)return;const wl=roomWalls(roomPts(wz));el.innerHTML=wl.map((w,i)=>'Wall '+(i+1)+': '+fmt(w.len)).join(' · ');const e=wzCheck();$('#wzErr').textContent=e}
+function wzOpsRows(){const box=$('#wzOps');if(!box)return;const wl=roomWalls(roomPts(wz));
+  box.innerHTML=wz.openings.length?wz.openings.map((o,i)=>'<div class="oprow" data-i="'+i+'"><b>'+rName(wz.openings,i)+'<button type="button" data-x="del" style="min-height:34px;padding:4px 10px">Remove</button></b>'+
+    '<label>Wall<select data-x="wall">'+wl.map((w,j)=>'<option value="'+j+'"'+(j===o.wall?' selected':'')+'>Wall '+(j+1)+'</option>').join('')+'</select></label>'+
+    '<label>From left<input type="number" inputmode="numeric" data-x="off" value="'+Math.round(o.off)+'"></label><label>Width<input type="number" inputmode="numeric" data-x="w" value="'+o.w+'"></label>'+
+    '<label>Height<input type="number" inputmode="numeric" data-x="h" value="'+o.h+'"></label>'+
+    (o.type==='door'?'<label>Hinge side<select data-x="hinge"><option value="L"'+(o.hinge!=='R'?' selected':'')+'>Left</option><option value="R"'+(o.hinge==='R'?' selected':'')+'>Right</option></select></label>':'<label>Sill height<input type="number" inputmode="numeric" data-x="sill" value="'+o.sill+'"></label>')+'</div>').join(''):'<span class="mute" style="font-size:14px">No windows or doors yet.</span>'}
+const wzClamp=o=>{const w=roomWalls(roomPts(wz))[o.wall];if(!w)return;o.w=Math.min(+o.w||0,Math.floor(w.len));o.off=Math.max(0,Math.min(+o.off||0,w.len-o.w))};
+$('#wzBody').addEventListener('click',e=>{if(!wz)return;const sb=e.target.closest('[data-shape]');
+  if(sb){if(sb.dataset.shape!==wz.shape){wz.shape=sb.dataset.shape;wz.P={...SHAPES[wz.shape].P};wz.openings=[];wz.A=0;wz.L=false}wzRender();return}
+  if(e.target.id==='wzAddW'||e.target.id==='wzAddD'){const wl=roomWalls(roomPts(wz)),isD=e.target.id==='wzAddD',wi=isD?(wl.length>2?2:0):wl.reduce((m,w,i)=>w.len>wl[m].len?i:m,0),w=isD?813:1200;
+    wz.openings.push(isD?{type:'door',wall:wi,off:Math.max(0,Math.min(300,wl[wi].len-w)),w,h:2032,sill:0,hinge:'L'}:{type:'window',wall:wi,off:Math.max(0,(wl[wi].len-w)/2),w,h:1000,sill:1100});wzOpsRows();wzPlan({dims:1,nums:1,drag:1,labels:1});return}
+  const del=e.target.closest('[data-x=del]');if(del){wz.openings.splice(+del.closest('.oprow').dataset.i,1);wzOpsRows();wzPlan({dims:1,nums:1,drag:1,labels:1})}});
+$('#wzBody').addEventListener('input',e=>{if(!wz)return;const t=e.target;
+  if(t.dataset.p){wz.P[t.dataset.p]=+t.value||0;wzWallsTxt();wzPlan({dims:1,nums:1});return}
+  if(t.id==='wz_H'){wz.H=+t.value||0;wzWallsTxt();return}
+  if(t.id==='wz_name'){wz.name=t.value;return}if(t.id==='wz_client'){wz.client=t.value;return}
+  if(t.id==='wz_A'){wz.A=+t.value;wzRender();return}if(t.id==='wz_L'){wz.L=t.checked;wzRender();return}if(t.id==='wz_tpl'){wz.tpl=t.value;return}
+  const r=t.closest('.oprow');if(r&&t.dataset.x){const o=wz.openings[+r.dataset.i],k2=t.dataset.x;o[k2]=k2==='hinge'?t.value:+t.value||0;if(k2==='wall'||k2==='w'||k2==='off')wzClamp(o);if(k2==='wall'){wzOpsRows()}wzPlan({dims:1,nums:1,drag:1,labels:1})}});
+$('#wzBody').addEventListener('change',e=>{if(wz&&e.target.closest('.oprow')&&e.target.dataset.x==='off'){wzOpsRows()}});
+// drag windows and doors along any wall
+let wzDrag=null;
+$('#wzBody').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-op]');if(!wz||wz.step!==3||!el)return;e.preventDefault();wzDrag={i:+el.dataset.op};$('#wzSvg').setPointerCapture(e.pointerId)});
+$('#wzBody').addEventListener('pointermove',e=>{if(!wzDrag||!wz||!wz.M)return;const sv=$('#wzSvg'),rc=sv.getBoundingClientRect(),q=[(e.clientX-rc.left-wz.M.ox)/wz.M.k,(e.clientY-rc.top-wz.M.oy)/wz.M.k],o=wz.openings[wzDrag.i],wl=roomWalls(roomPts(wz));
+  let best=null;wl.forEach((w,i)=>{if(w.len<o.w)return;const sp=Math.max(0,Math.min(w.len,(q[0]-w.a[0])*w.t[0]+(q[1]-w.a[1])*w.t[1])),d=Math.hypot(q[0]-(w.a[0]+w.t[0]*sp),q[1]-(w.a[1]+w.t[1]*sp));if(!best||d<best.d)best={i,sp,d}});
+  if(!best)return;o.wall=best.i;o.off=Math.round(Math.max(0,Math.min(wl[best.i].len-o.w,best.sp-o.w/2))/10)*10;wzPlan({dims:1,nums:1,drag:1,labels:1});wzOpsRows()});
+addEventListener('pointerup',()=>{wzDrag=null});
+$('#wzBack').addEventListener('click',()=>{if(wz&&wz.step>1){wz.step--;wzRender()}});
+$('#wzCancel').addEventListener('click',wzClose);
+$('#wzModal').addEventListener('click',e=>{if(e.target.id==='wzModal')wzClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&wz)wzClose()});
+$('#wzNext').addEventListener('click',()=>{if(!wz)return;const err=wzCheck();if(wz.step>=2&&err){$('#wzErr').textContent=err;return}
+  if(wz.step<4){wz.step++;if(wz.step===4&&wz.mode==='new'&&!wz.A){const wl=roomWalls(roomPts(wz));wz.A=wl.reduce((m,w,i)=>w.len>wl[m].len?i:m,0)}wzRender();return}
+  snap(true);const room={shape:wz.shape,P:{...wz.P},H:+wz.H,openings:wz.openings.map(o=>({...o})),A:wz.A,L:!!wz.L&&cornerOK(wz,wz.A)};
+  if(wz.mode==='new'){const p=newProject((wz.name||'').trim()||'New project');p.client=(wz.client||'').trim();p.room=room;applyRoom(p);
+    if(wz.tpl&&TPL[wz.tpl])p.units=TPL[wz.tpl].map(fromTpl).map(u=>room.L||u.wall!=='B'?u:Object.assign(u,{wall:'A'}));
+    st.projects.push(p);st.cur=p.id;wzClose();changed(true);location.hash='#units';st.view='plan';save();elevation();toast('Project created')}
+  else{const p=P();p.room=room;applyRoom(p);wzClose();changed(true);toast('Room plan saved')}});
+$('#projNew').addEventListener('click',()=>wzOpen('new'));
+
 ['wallW','wallH'].forEach(k=>$('#'+k).addEventListener('input',e=>{snap();P()[k]=e.target.value===''?0:Math.max(0,+e.target.value);changed(false)}));
 $('#projDup').addEventListener('click',()=>{snap(true);const p=structuredClone(P());p.id=uid();p.name+=' (copy)';p.quoteNo=newProject().quoteNo;p.date=today();p.units.forEach(u=>u.id=uid());st.projects.push(p);st.cur=p.id;changed(true);toast('Project copied')});
 let delArm=0;$('#projDel').addEventListener('click',e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Sure?';setTimeout(()=>{e.target.textContent='Delete'},3000);return}

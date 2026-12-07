@@ -7,6 +7,7 @@ A single-page PWA for South African cabinet makers and kitchen installers. Enter
 - **Hardware & edging** – hinges (2/3/4 by door height), runners by length, handles, legs, shelf pins, hangers, rails, confirmats; edging metres per colour with waste allowance.
 - **Quote** – your cost breakdown and markup, client quote with optional VAT (15%), deposit, terms and banking details. PDF download, copy as text, WhatsApp link.
 - **Projects** – multiple projects, copy, undo, 12 ready-made sets (kitchens, BICs, vanities, scullery, laundry, bookcase).
+- **Room plan wizard** – New project starts with the room: pick one of five shapes (rectangle, L-shaped, angled corner, alcove, chimney breast), type each wall in mm, drag windows and doors along the walls, then choose the cabinet walls.
 - **Room** – straight or L-shape (return wall on the left), back and return wall sizes, windows and doors on the back wall, appliance spaces (stove, fridge, dishwasher, washer) with fit warnings.
 - **Power & plumbing** – plug points, water points and waste pipes on the walls, drawn in every view, with clash warnings and back-panel cut-outs per cabinet.
 - **Corner units** – blind corner base and blind corner wall units with a blind panel.
