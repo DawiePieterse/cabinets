@@ -91,6 +91,10 @@ main section[hidden]{display:none}
 .seg button[aria-pressed=true]{background:var(--bar);color:#fff}
 .fig{position:relative;height:clamp(240px,34vw,360px);background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stick{position:sticky;top:var(--hdr,0px);z-index:3;background:var(--bg);padding-block:8px;margin-top:-8px}
+.stick.on{box-shadow:0 10px 12px -12px rgba(0,0,0,.45)}
+@media(max-width:600px){#elev{height:210px}}
+@media(max-height:620px){.stick{position:static}}
 .adds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .adds .tpl{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .adds .tpl select{width:auto}
@@ -111,7 +115,7 @@ main section[hidden]{display:none}
 <main>
 <section id="v-units" class="wrap">
   <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div></div>
-  <div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div>
+  <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div></div>
   <div id="warnBox"></div>
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
@@ -516,6 +520,9 @@ function elevation(){
   s.innerHTML=o;
 }
 const ro=new ResizeObserver(()=>elevation());ro.observe($('#elev'));
+const setHdr=()=>{const t=$('.top');document.documentElement.style.setProperty('--hdr',(getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px')};
+const roH=new ResizeObserver(setHdr);roH.observe($('.top'));addEventListener('resize',setHdr);
+addEventListener('scroll',()=>{const st2=$('.stick');if(st2.offsetParent)st2.classList.toggle('on',st2.getBoundingClientRect().top<=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')||0)+1&&scrollY>40)},{passive:true});
 
 function renderUnits(){
   const p=P();$('#uTitle').textContent=p.name||'Units';['wallW','wallH'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=+p[k]||''});
