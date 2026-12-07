@@ -138,11 +138,11 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .mat h3{font-size:24px}
 .edge i{display:inline-block;font-style:normal;font-size:13px;border:1px solid var(--ply);color:var(--ply);border-radius:3px;padding:0 4px;margin-right:2px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
 </style>
 <section id="v-cutlist" class="wrap" hidden>
   <div class="head"><h2>Cutting list</h2><div class="tools"><button type="button" id="csvDl">Download CSV</button><button type="button" id="csvCopy">Copy CSV</button></div></div>
-  <p class="mute" style="margin:0">Sizes in mm, finished size (edging included in the size). L = first dimension; grain runs along L on grained boards. Merged across units for the board supplier.</p>
+  <p class="mute" style="margin:0">Sizes in mm, finished size (edging included in the size). L = first dimension; grain runs along L on grained boards. Merged across units for the board supplier. Hinge cups: 35 mm diameter, about 12 mm deep, cup centre 22.5 mm from the hinge edge, top and bottom cups 100 mm from the door ends, others evenly between.</p>
   <div id="cutBox"></div>
 </section>
 
@@ -392,7 +392,7 @@ function compute(p){
     if(!q)return;
     if(!(w>=150&&h>=150&&d>=100)){warn.push(nm+': check the sizes (minimum 150 × 150 × 100 mm).');return}
     nUnits+=q;
-    const add=(name,L,W,n,mat,l=0,s=0)=>{if(n>0)raw.push({name,L:Math.round(L),W:Math.round(W),qty:n*q,mat:mat.id,l,s,unit:ix+1})};
+    const add=(name,L,W,n,mat,l=0,s=0,cups=0)=>{if(n>0)raw.push({name,L:Math.round(L),W:Math.round(W),qty:n*q,mat:mat.id,l,s,cups,unit:ix+1})};
     add('Side',h,d,2,c,1);
     add('Bottom',w-2*t,d,1,c,1);
     RAILS.includes(u.type)?add('Top rail',w-2*t,100,2,c,1):add('Top',w-2*t,d,1,c,1);
@@ -405,7 +405,7 @@ function compute(p){
     if(F.k&&F.n&&F.doorH<250)warn.push(nm+': drawers leave only '+Math.round(F.doorH)+' mm for doors.');
     if(F.n&&F.dw>600)warn.push(nm+': doors are '+Math.round(F.dw)+' mm wide. Add a door.');
     add('Drawer front',F.Wf,F.dfH,F.k,f,2,2);
-    if(F.doorH>0)add('Door',F.doorH,F.dw,F.n,f,2,2);
+    if(F.doorH>0)add('Door',F.doorH,F.dw,F.n,f,2,2,F.doorH<=900?2:F.doorH<=1600?3:4);
     hw.hinge+=F.n*(F.doorH<=900?2:F.doorH<=1600?3:4)*q;hw.handle+=(F.n+F.k)*q;
     if(F.k){const rl=Math.min(550,Math.max(250,Math.floor((d-30)/50)*50)),bh=Math.max(70,Math.min(F.dfH-50,180)),bw=w-2*t-26;
       add('Drawer side',rl,bh,2*F.k,c,1);add('Drawer front/back',bw-2*t,bh,2*F.k,c,1);add('Drawer bottom',rl,bw,F.k,bk);
@@ -417,7 +417,7 @@ function compute(p){
   });
   // merge for supplier
   const m=new Map();
-  for(const r of raw){const k=[r.mat,r.name,r.L,r.W,r.l,r.s].join('|');const e=m.get(k);if(e){e.qty+=r.qty;e.units.add(r.unit)}else m.set(k,{...r,units:new Set([r.unit])})}
+  for(const r of raw){const k=[r.mat,r.name,r.L,r.W,r.l,r.s,r.cups].join('|');const e=m.get(k);if(e){e.qty+=r.qty;e.units.add(r.unit)}else m.set(k,{...r,units:new Set([r.unit])})}
   const order=S.boards.map(b=>b.id);
   const rows=[...m.values()].sort((a,b)=>order.indexOf(a.mat)-order.indexOf(b.mat)||b.L*b.W-a.L*a.W);
   rows.forEach((r,i)=>r.no=i+1);
@@ -545,12 +545,12 @@ const edgeTag=r=>(r.l?'<i>L'+(r.l>1?'×'+r.l:'')+'</i>':'')+(r.s?'<i>W'+(r.s>1?'
 function renderCut(){
   if(!C.rows.length){$('#cutBox').innerHTML='<div class="empty" style="margin-top:14px">No parts yet.</div>';return}
   $('#cutBox').innerHTML=C.mats.map(x=>'<div class="mat"><h3>'+esc(x.b.name)+'</h3><span class="mute">'+x.list.reduce((a,r)=>a+r.qty,0)+' parts · '+x.n+' sheet'+(x.n===1?'':'s')+' of '+x.b.L+' × '+x.b.W+(x.b.grain?' · grained':'')+'</span></div>'+
-    '<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Part</th><th>Units</th><th class="num">L</th><th class="num">W</th><th class="num">Qty</th><th>Edging</th></tr></thead><tbody>'+
-    x.list.map(r=>'<tr><td data-l="#">'+r.no+'</td><td data-l="Part">'+esc(r.name)+'</td><td data-l="Units">'+[...r.units].join(', ')+'</td><td data-l="L" class="num">'+r.L+'</td><td data-l="W" class="num">'+r.W+'</td><td data-l="Qty" class="num">'+r.qty+'</td><td data-l="Edging" class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td></tr>').join('')+'</tbody></table></div>').join('');
+    '<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Part</th><th>Units</th><th class="num">L</th><th class="num">W</th><th class="num">Qty</th><th>Edging</th><th class="num">Hinge cups</th></tr></thead><tbody>'+
+    x.list.map(r=>'<tr><td data-l="#">'+r.no+'</td><td data-l="Part">'+esc(r.name)+'</td><td data-l="Units">'+[...r.units].join(', ')+'</td><td data-l="L" class="num">'+r.L+'</td><td data-l="W" class="num">'+r.W+'</td><td data-l="Qty" class="num">'+r.qty+'</td><td data-l="Edging" class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td data-l="Hinge cups" class="num">'+(r.cups?r.cups+' each · '+r.cups*r.qty+' total':'')+'</td></tr>').join('')+(x.list.some(r=>r.cups)?'<tr><td colspan="7"><b>Hinge cups to drill</b></td><td class="num" data-l="Total"><b>'+x.list.reduce((a,r)=>a+r.cups*r.qty,0)+'</b></td></tr>':'')+'</tbody></table></div>').join('');
 }
 function csv(){
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  return ['No,Material,Thickness,Part,Units,Length,Width,Qty,Edge L1,Edge L2,Edge W1,Edge W2,Grain'].concat(C.rows.map(r=>{const b=B(r.mat);return [r.no,q(b.name),b.t,q(r.name),q([...r.units].join(' ')),r.L,r.W,r.qty,r.l>=1?1:0,r.l>=2?1:0,r.s>=1?1:0,r.s>=2?1:0,b.grain?'Y':'N'].join(',')})).join('\r\n');
+  return ['No,Material,Thickness,Part,Units,Length,Width,Qty,Edge L1,Edge L2,Edge W1,Edge W2,Hinge cups each,Grain'].concat(C.rows.map(r=>{const b=B(r.mat);return [r.no,q(b.name),b.t,q(r.name),q([...r.units].join(' ')),r.L,r.W,r.qty,r.l>=1?1:0,r.l>=2?1:0,r.s>=1?1:0,r.s>=2?1:0,r.cups||0,b.grain?'Y':'N'].join(',')})).join('\r\n');
 }
 function renderSheets(){
   $('#sheetNote').textContent='Kerf '+S.kerf+' mm · trim '+S.trim+' mm · guillotine cuts';
