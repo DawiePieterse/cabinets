@@ -133,7 +133,7 @@ main section[hidden]{display:none}
   <div class="head"><h2 id="uTitle">Units</h2><div class="wallin"><span>Back wall</span><input id="wallW" type="number" inputmode="numeric" placeholder="width" aria-label="Back wall width in mm"><span>×</span><input id="wallH" type="number" inputmode="numeric" placeholder="height" aria-label="Back wall height in mm"><span>mm</span></div><div class="seg" id="viewSw" role="group" aria-label="Drawing view"><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="3d" aria-pressed="false">3D</button><button type="button" data-v="plan" aria-pressed="false">Plan</button></div></div>
   <div class="stick"><div class="fig" id="elev"><svg id="elevSvg" role="img" aria-label="Front elevation of the units, to scale"></svg></div></div>
   <div id="warnBox"></div>
-  <div class="opn" id="opnBox"><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div></div>
+  <div class="opn" id="opnBox"><div class="opnh"><b>Layout</b><span class="lay"><select id="layoutSel" aria-label="Kitchen layout"><option value="S">Straight, one wall</option><option value="L">L-shape, return wall on the left</option></select><label id="wbLab">Return wall<input id="wallBW" type="number" inputmode="numeric" aria-label="Return wall length in mm">mm</label></span></div><div class="opnh"><b>Windows &amp; doors on the back wall</b><span><button type="button" id="opnWin">+ Window</button> <button type="button" id="opnDoor">+ Door</button></span></div><div id="opnList"></div><div class="opnh"><b>Power &amp; plumbing</b><span><button type="button" id="svcP">+ Plug</button> <button type="button" id="svcW">+ Water</button> <button type="button" id="svcD">+ Waste</button></span></div><div id="svcList"></div></div>
   <div class="adds">
     <button type="button" data-add="base">+ Base</button>
     <button type="button" data-add="drawer">+ Drawer pack</button>
@@ -364,6 +364,17 @@ const TYPES={
   wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1}
 };
 const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='cornerw',CORNER=t=>t==='cornerb'||t==='cornerw';
+const SVN={power:'Plug',water:'Water',waste:'Waste'};
+const sName=(L,i)=>{const t=L[i].type;return SVN[t]+' '+L.slice(0,i+1).filter(o=>o.type===t).length};
+function svcHits(PL,sv){const out=[],onB=PL.isL&&sv.wall==='B',x=+sv.x||0,y=+sv.h||0;
+  const chk=(list,wl,key)=>list.forEach(e=>{const u=e.u,w=+u.w,y0=wl?1450:(LEGS.includes(u.type)?100:0),pos=e[key];if(x>pos&&x<pos+w&&y>y0&&y<y0+(+u.h))out.push({e,rx:x-pos,ry:y-y0,wl,onB})});
+  if(onB){chk(PL.fB,0,'s');chk(PL.wB,1,'s')}else{chk(PL.floor,0,'x');chk(PL.wall,1,'x')}
+  return out}
+function svcMark(sv,cx,cy,k,label,dy=0){const t=sv.type;let g='';
+  if(t==='power'){const w=Math.max(12,140*k),h=Math.max(8,85*k);g='<rect x="'+(cx-w/2).toFixed(1)+'" y="'+(cy-h/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="#fff" stroke="var(--red)" stroke-width="1.4"/><circle cx="'+(cx-w/4).toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="1.4" fill="var(--red)"/><circle cx="'+(cx+w/4).toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="1.4" fill="var(--red)"/>'}
+  else g='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+Math.max(t==='waste'?6:4.5,(t==='waste'?25:15)*k).toFixed(1)+'" fill="'+(t==='water'?'#3d8bff':'#7a8194')+'" stroke="var(--ink)" stroke-width="1"/>';
+  if(label)g+='<text x="'+(cx+Math.max(9,80*k)).toFixed(1)+'" y="'+(cy+4+dy).toFixed(1)+'" font-size="10" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">'+esc(label)+'</text>';
+  return g}
 const oName=(L,i)=>{const t=L[i].type;return (t==='door'?'Door ':'Window ')+(L.slice(0,i+1).filter(o=>o.type===t).length)};
 const RAILS=['base','drawer','vanity','cornerb'], LEGS=['base','drawer','tall','vanity','cornerb'], WT=['base','drawer','vanity','cornerb','dw','wm'];
 const TPL={
@@ -389,8 +400,8 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
   hw:{hinge:21,runner:83,handle:18,leg:18,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
 const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Round leg, adjustable, H100 × Ø50 mm, black (Gelmar 3498)',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
-const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',layout:'S',wallBW:0,wallW:0,wallH:0,openings:[],units:[],extras:[]});
-function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;
+const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',layout:'S',wallBW:0,wallW:0,wallH:0,openings:[],services:[],units:[],extras:[]});
+function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;p.services=[{type:'water',x:380,h:450,wall:'A'},{type:'waste',x:440,h:350,wall:'A'},{type:'power',x:1300,h:1150,wall:'A'}];
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
 
 let S, st;
@@ -474,6 +485,13 @@ function compute(p){
      PL.floor.forEach(e=>{const u=e.u,top=(LEGS.includes(u.type)?100:0)+(+u.h)+(WT.includes(u.type)?30:0);if(hit(e.x,+u.w,0,top)&&!seen.has(e.i)){seen.add(e.i);warn.push((e.i+1)+'. '+(u.name||TYPES[u.type].n)+(o.type==='door'?' blocks the '+on+'.':' reaches into the '+on+' (sill '+fmt(ob)+' mm, unit top '+fmt(top)+' mm).'))}});
      PL.wall.forEach(e=>{const u=e.u;if(hit(e.x,+u.w,1450,1450+(+u.h))&&!seen.has(e.i)){seen.add(e.i);warn.push((e.i+1)+'. '+(u.name||TYPES[u.type].n)+' covers part of the '+on+'.')}});
    })}
+  {const PL=placeUnits(p,u=>+u.qty>0&&+u.w>=150&&+u.h>=150&&+u.d>=100),SL=p.services||[];
+   SL.forEach((sv,si)=>{const nm=sName(SL,si),onB=PL.isL&&sv.wall==='B',lim=onB?+p.wallBW||0:+p.wallW||0;
+     if(lim&&+sv.x>lim)warn.push(nm+' is past the end of the '+(onB?'return':'back')+' wall.');
+     svcHits(PL,sv).forEach(hh=>{const u=hh.e.u,un=(hh.e.i+1)+'. '+(u.name||TYPES[u.type].n),tall=(LEGS.includes(u.type)?100:0)+(+u.h)>1450;
+       if(GAP(u.type))return;
+       if(sv.type==='power'){if(hh.wl||tall)warn.push(nm+' is hidden behind '+un+'. Move it or plan a cut-out in the back.')}
+       else{if(hh.wl)warn.push(nm+' is behind wall unit '+un+'. Check the height.');else if(fronts(u).k)warn.push(nm+' is behind '+un+'. The drawers will hit the pipe.');else if(tall)warn.push(nm+' is behind tall unit '+un+'.')}})})}
   mats.forEach(x=>{if(x.nest.over.length)warn.push(x.nest.over.length+' part(s) too big for a '+x.b.L+' × '+x.b.W+' '+x.b.name+' sheet.')});
   // money
   const rt=S.rates,H=S.hw,mk=1+(+rt.markup||0)/100;
@@ -554,6 +572,7 @@ function planView(s,W,H,p,PL){
     const lab=(e.i+1)+(gap?' '+TYPES[e.u.type].n.replace(' space',''):'');if(Math.min(r[2],r[3])*k>18)o+='<text x="'+X(r[0]+r[2]*(e.b?.62:.5))+'" y="'+(Y(r[1]+r[3]*(e.b?.5:.66))+4)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+esc(lab)+'</text>'});
   all.filter(e=>e.wl).forEach(e=>{const r=rc(e);o+=R(r[0],r[1],r[2],r[3],'color-mix(in srgb,var(--ply) 8%,transparent)','var(--ply)',' stroke-width="1.4" stroke-dasharray="6 4"');
     if(Math.min(r[2],r[3])*k>16)o+='<text x="'+X(r[0]+r[2]/2)+'" y="'+(Y(r[1]+r[3]/2)+4)+'" text-anchor="middle" font-size="11" fill="var(--ply)">'+(e.i+1)+'</text>'});
+  (p.services||[]).forEach((sv,si)=>{const onB=isL&&sv.wall==='B',v=+sv.x||0,dy={power:-2,water:12,waste:26}[sv.type]||0;o+=svcMark(sv,onB?X(40):X(v),onB?Y(v):Y(40)+(onB?0:dy*.0),0,W>=520?sName(p.services,si):'',onB?0:dy)});
   // dimensions
   if(wW)o+='<text x="'+X(wW/2)+'" y="'+(Y(-T)-((p.openings||[]).length?22:6))+'" text-anchor="middle" font-size="12" fill="var(--mute)">Back wall '+fmt(wW)+' mm</text>';
   if(isL&&wBW)o+='<text transform="translate('+(X(-T)-8)+','+Y(wBW/2)+') rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">Return wall '+fmt(wBW)+' mm</text>';
@@ -617,6 +636,9 @@ function elevation(sv,W0,H0){
     else if(u.type==='wm'){g+=r(x,h-120,w,120,Dk)+'<circle cx="'+xx(x+w/2)+'" cy="'+yy(h*.42)+'" r="'+Math.min(w,h)*.3*k+'" fill="color-mix(in srgb,#5aa0ff 18%,'+G+')" stroke="var(--ink)" stroke-width="1.5"/>'}
     if(w*k>44&&!is3&&u.type==='fridge')g+='<text x="'+xx(x+w/2)+'" y="'+yy(h*.7)+'" text-anchor="middle" font-size="11" fill="var(--mute)">Fridge</text>';
     return g};
+  const svcs=(p.services||[]).map((sv,si)=>({sv,nm:sName(p.services,si)}));
+  const svPos=sv=>{const onB=isL&&sv.wall==='B';return is3?(onB?[X(0,D0-(+sv.x||0)),Y(+sv.h||0,D0-(+sv.x||0))]:[X(+sv.x||0,D0),Y(+sv.h||0,D0)]):[X(onB?-(+sv.x||0):+sv.x||0),Y(+sv.h||0)]};
+  if(is3)svcs.forEach(({sv,nm})=>{const q=svPos(sv);o+=svcMark(sv,q[0],q[1],k,'')});
   const drawF=({u,i,x})=>{const leg=LEGS.includes(u.type)?100:0,w=+u.w,d=+u.d||0,zf=is3?D0-d:0;
     if(GAP(u.type)){o+=drawA(u,x);if(WT.includes(u.type)){const yt=+u.h,zt=is3?zf-20:0;o+=shell(x,yt,w,30,zt,D0)+'<rect x="'+X(x,zt)+'" y="'+Y(yt+30,zt)+'" width="'+w*k+'" height="'+Math.max(2,30*k)+'" fill="var(--ply)" stroke="var(--ink)" stroke-width=".8"/>'}
       if(w*k>26)o+='<text x="'+X(x+w/2)+'" y="'+(is3?Y(0,zf)+14:gy+16)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(i+1)+(w*k>60?' · '+w:'')+'</text>';return}
@@ -628,6 +650,7 @@ function elevation(sv,W0,H0){
   // paint left to right so nearer panels cover the side faces behind them
   floor.map(f=>({...f,f:1})).concat(wall.map(w=>({...w,f:0}))).sort((a,b)=>a.x-b.x||b.f-a.f).forEach(e=>e.f?drawF(e):drawW(e));
   if(isL&&!is3){fB.forEach(e=>drawF({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}));wB.forEach(e=>drawW({u:e.u,i:e.i,x:-(e.s+(+e.u.w))}))}
+  if(!is3)svcs.forEach(({sv,nm})=>{const q=svPos(sv);o+=svcMark(sv,q[0],q[1],k,W>=520?nm:'')});
   if(isL&&is3){
     const drawB3=({u,i,s},wl)=>{const w=+u.w,h=+u.h,d=+u.d||0,gap=GAP(u.type),leg=wl?0:(LEGS.includes(u.type)?100:0),y0=wl?1450:leg,zb=D0-s,zf=D0-s-w,F=fronts(u);
       const fq=(a1,y1,a2,y2,fill,sw=.8)=>poly([[d,y1,zb-a1],[d,y2,zb-a1],[d,y2,zb-a2],[d,y1,zb-a2]],fill,sw);
@@ -675,6 +698,11 @@ function renderOpenings(){const p=P(),L=p.openings||[];$('#layoutSel').value=p.l
     '<label>From left<input type="number" inputmode="numeric" data-o="x" value="'+esc(o.x)+'"></label><label>Width<input type="number" inputmode="numeric" data-o="w" value="'+esc(o.w)+'"></label><label>Height<input type="number" inputmode="numeric" data-o="h" value="'+esc(o.h)+'"></label>'+
     (o.type==='door'?'<span></span>':'<label>Sill height<input type="number" inputmode="numeric" data-o="sill" value="'+esc(o.sill)+'"></label>')+
     '<button type="button" data-o="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">None yet. Add windows and doors so the drawing and the fit checks allow for them. Sizes in mm.</span>'}
+function renderServices(){const p=P(),L=p.services||[],isL=p.layout==='L';
+  $('#svcList').innerHTML=L.length?L.map((o,i)=>'<div class="orow" data-i="'+i+'"><b>'+sName(L,i)+'</b>'+
+    '<label>'+(isL&&o.wall==='B'?'From corner':'From left')+'<input type="number" inputmode="numeric" data-s="x" value="'+esc(o.x)+'"></label><label>Height<input type="number" inputmode="numeric" data-s="h" value="'+esc(o.h)+'"></label>'+
+    (isL?'<label>Wall<select data-s="wall"><option value="A"'+(o.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(o.wall==='B'?' selected':'')+'>B left</option></select></label>':'<span></span>')+
+    '<span></span><button type="button" data-s="del">Remove</button></div>').join(''):'<span class="mute" style="font-size:14px">Add plug points, water points and waste pipes to see them on the drawings and get the back-panel cut-outs. Height is to the centre, from the floor.</span>'}
 function renderWarn(){$('#warnBox').innerHTML=C.warn.length?'<div class="warn"><b>Check these</b><br>'+C.warn.map(esc).join('<br>')+'</div>':''}
 
 const edgeTag=r=>(r.l?'<i>L'+(r.l>1?'×'+r.l:'')+'</i>':'')+(r.s?'<i>W'+(r.s>1?'×'+r.s:'')+'</i>':'');
@@ -822,6 +850,7 @@ function renderBuild(){
       let o=(wW&&wH?'<rect x="'+X(0)+'" y="'+Y(wH)+'" width="'+wW*k+'" height="'+wH*k+'" fill="none" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>':'')+(p.openings||[]).map(op=>{const ob=op.type==='door'?0:+op.sill||0;return '<rect x="'+X(+op.x||0)+'" y="'+Y(ob+(+op.h||0))+'" width="'+(+op.w||0)*k+'" height="'+(+op.h||0)*k+'" fill="color-mix(in srgb,'+(op.type==='door'?'var(--ply) 10%':'#5aa0ff 18%')+',transparent)" stroke="var(--mute)" stroke-width="1"/>'}).join('')+'<line x1="10" x2="'+(W-10)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="2"/>',x=0;
       floor.forEach(({u,i,x})=>{const y0=LEGS.includes(u.type)?100:0;o+=xray(u,X,Y,k,x,y0);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
       wall.forEach(({u,i,x})=>{o+=xray(u,X,Y,k,x,1450);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(Y(1450+(+u.h))-5)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
+      (p.services||[]).forEach((sv,si)=>{const onB=PL.isL&&sv.wall==='B';o+=svcMark(sv,X(onB?-(+sv.x||0):+sv.x||0),Y(+sv.h||0),k,sName(p.services,si))});
       if(PL.isL){if(wBW&&wH)o+='<rect x="'+X(-wBW)+'" y="'+Y(wH)+'" width="'+wBW*k+'" height="'+wH*k+'" fill="none" stroke="var(--ply)" stroke-width="1.5" stroke-dasharray="6 4"/>';
         o+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+gy+'" stroke="var(--red)" stroke-dasharray="3 4"/>';
         PL.fB.forEach(({u,i,s:sb})=>{const x=-(sb+(+u.w)),y0=LEGS.includes(u.type)?100:0;o+=xray(u,X,Y,k,x,y0);if(+u.w*k>26)o+='<text x="'+X(x+(+u.w)/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+(i+1)+'</text>'});
@@ -853,6 +882,8 @@ function renderBuild(){
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
     if(ISW(u.type))n.push('Hung on two wall cabinet hangers.');
     if(CORNER(u.type))n.push('Blind corner: '+(+u.blind||TYPES[u.type].blind)+' mm blind panel hidden behind the return run; the door opens past it.');
+    {const PLc=placeUnits(p,u2=>allU.includes(u2)),cuts=[];(p.services||[]).forEach((sv,si)=>svcHits(PLc,sv).forEach(hh=>{if(hh.e.u===u&&!hh.wl||hh.e.u===u&&hh.wl)cuts.push(sName(p.services,si)+' at '+Math.round(hh.rx)+' mm from the '+(hh.onB?'corner end':'left side')+', '+Math.round(hh.ry)+' mm up')}));
+     if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
     card.querySelector('.nt').textContent=n.join(' ');
     card.querySelector('tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
   });
@@ -861,8 +892,8 @@ const ft0=()=>+B(P().front).t||16;
 const roB=new ResizeObserver(()=>renderBuild());roB.observe($('#v-build'));
 const roP=new ResizeObserver(()=>drawPaper());roP.observe($('#paper'));
 function derived(){C=compute(P());renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();drawPaper();renderBuild()}
-function all(){renderTop();renderUnits();renderOpenings();renderSetup();derived()}
-function changed(structural){save();if(structural){renderTop();renderUnits();renderOpenings()}derived()}
+function all(){renderTop();renderUnits();renderOpenings();renderServices();renderSetup();derived()}
+function changed(structural){save();if(structural){renderTop();renderUnits();renderOpenings();renderServices()}derived()}
 
 // ---------- tabs ----------
 const VIEWS=['units','cutlist','sheets','hardware','quote','build','setup'];
@@ -898,6 +929,12 @@ $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);P().units
 $('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
 $('#layoutSel').addEventListener('change',e=>{snap(true);const p=P();p.layout=e.target.value;if(p.layout==='L'&&!+p.wallBW)p.wallBW=2400;changed(true);toast(p.layout==='L'?'L-shape: set each unit to wall A or B':'Straight layout')});
 $('#wallBW').addEventListener('input',e=>{snap();P().wallBW=Math.max(0,+e.target.value||0);changed(false)});
+const svcAdd=(type,x,h)=>{snap(true);const p=P();p.services=p.services||[];p.services.push({type,x,h,wall:'A'});changed(true)};
+$('#svcP').addEventListener('click',()=>svcAdd('power',Math.round((+P().wallW||2400)/2),1150));
+$('#svcW').addEventListener('click',()=>svcAdd('water',400,450));
+$('#svcD').addEventListener('click',()=>svcAdd('waste',450,350));
+$('#svcList').addEventListener('input',e=>{const r=e.target.closest('.orow'),k=e.target.dataset.s;if(!r||!k||k==='del')return;snap();const o=P().services[+r.dataset.i];o[k]=k==='wall'?e.target.value:(+e.target.value||0);changed(k==='wall')});
+$('#svcList').addEventListener('click',e=>{const b=e.target.closest('button[data-s=del]');if(!b)return;snap(true);P().services.splice(+b.closest('.orow').dataset.i,1);changed(true)});
 $('#opnWin').addEventListener('click',()=>{snap(true);const p=P();p.openings=p.openings||[];p.openings.push({type:'window',x:Math.max(0,Math.round(((+p.wallW||2400)-1200)/2)),w:1200,h:1000,sill:1100});changed(true)});
 $('#opnDoor').addEventListener('click',()=>{snap(true);const p=P();p.openings=p.openings||[];p.openings.push({type:'door',x:Math.max(0,(+p.wallW||2400)-813-100),w:813,h:2032,sill:0});changed(true)});
 $('#opnList').addEventListener('input',e=>{const r=e.target.closest('.orow');if(!r||!e.target.dataset.o)return;snap();P().openings[+r.dataset.i][e.target.dataset.o]=+e.target.value||0;changed(false)});

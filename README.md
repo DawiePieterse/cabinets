@@ -8,6 +8,7 @@ A single-page PWA for South African cabinet makers and kitchen installers. Enter
 - **Quote** – your cost breakdown and markup, client quote with optional VAT (15%), deposit, terms and banking details. PDF download, copy as text, WhatsApp link.
 - **Projects** – multiple projects, copy, undo, 12 ready-made sets (kitchens, BICs, vanities, scullery, laundry, bookcase).
 - **Room** – straight or L-shape (return wall on the left), back and return wall sizes, windows and doors on the back wall, appliance spaces (stove, fridge, dishwasher, washer) with fit warnings.
+- **Power & plumbing** – plug points, water points and waste pipes on the walls, drawn in every view, with clash warnings and back-panel cut-outs per cabinet.
 - **Corner units** – blind corner base and blind corner wall units with a blind panel.
 - **Drawings** – front (both walls unfolded), 3D and plan views, see-through construction view, and the drawing on the PDF quote.
 
