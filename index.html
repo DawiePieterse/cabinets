@@ -181,7 +181,7 @@ body.dragging-u{cursor:grabbing;user-select:none}
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Base <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
       <button type="button" role="menuitem" data-add="base">Base unit</button><button type="button" role="menuitem" data-add="drawer">Drawer pack</button><button type="button" role="menuitem" data-add="cornerb">Corner base, blind</button><button type="button" role="menuitem" data-add="cornerd">Corner base, diagonal</button><button type="button" role="menuitem" data-add="cornerl">Corner base, L-shaped</button><button type="button" role="menuitem" data-add="vanity">Vanity</button></div></div>
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Wall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
-      <button type="button" role="menuitem" data-add="wall">Wall unit</button><button type="button" role="menuitem" data-add="cornerw">Corner wall, blind</button><button type="button" role="menuitem" data-add="cornerdw">Corner wall, diagonal</button><button type="button" role="menuitem" data-add="cornerlw">Corner wall, L-shaped</button></div></div>
+      <button type="button" role="menuitem" data-add="wall">Wall unit</button><button type="button" role="menuitem" data-add="cornerw">Corner wall, blind</button><button type="button" role="menuitem" data-add="cornerdw">Corner wall, diagonal</button><button type="button" role="menuitem" data-add="cornerlw">Corner wall, L-shaped</button><button type="button" role="menuitem" data-add="mwc">Microwave cabinet (open)</button></div></div>
     <div class="addm"><button type="button" class="addb" aria-haspopup="true" aria-expanded="false">+ Tall <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
       <button type="button" role="menuitem" data-add="tall">Tall unit / pantry</button><button type="button" role="menuitem" data-add="cornerdt">Corner pantry, diagonal</button><button type="button" role="menuitem" data-add="bic">Built-in cupboard (BIC)</button><button type="button" role="menuitem" data-add="open">Open shelf</button></div></div>
     <div class="addm"><button type="button" class="addb gapb" aria-haspopup="true" aria-expanded="false">+ Appliance <span aria-hidden="true">▾</span></button><div class="menu" hidden role="menu">
@@ -434,10 +434,11 @@ const TYPES={
   fridge:{n:'Fridge space',w:700,h:1800,d:650,doors:0,drawers:0,shelves:0,gap:1},
   dw:{n:'Dishwasher space',w:600,h:820,d:560,doors:0,drawers:0,shelves:0,gap:1},
   wm:{n:'Washing machine space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1},
+  mwc:{n:'Microwave cabinet',w:600,h:400,d:400,doors:0,drawers:0,shelves:0},
   dry:{n:'Tumble dryer space',w:600,h:850,d:600,doors:0,drawers:0,shelves:0,gap:1},
   mw:{n:'Microwave space',w:600,h:400,d:350,doors:0,drawers:0,shelves:0,gap:1}
 };
-const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='mw'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerdt','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
+const GAP=t=>!!(TYPES[t]&&TYPES[t].gap),ISW=t=>t==='wall'||t==='mw'||t==='mwc'||t==='cornerw'||t==='cornerdw'||t==='cornerlw',CORNER=t=>t==='cornerb'||t==='cornerw',DIAG=t=>['cornerd','cornerdw','cornerdt','cornerl','cornerlw'].includes(t),LSH=t=>t==='cornerl'||t==='cornerlw',spanD=u=>DIAG(u.type)?+u.w||0:+u.d||0;
 const SVN={power:'Plug',water:'Water',waste:'Waste'};
 // wall units hang from worktop height plus the project's gap (default 600 mm, so 850 + 600 = 1 450)
 let WY=1450,WTOP=850;
@@ -502,7 +503,7 @@ function fronts(u){
   if(LSH(u.type)){const S=+u.w||0,D=+u.d||0,face=Math.max(0,S-D),H=u.h-3;return {H,Wf:face*2,n:2,k:0,dfH:0,doorH:H,dw:Math.max(0,face-3),off:0,dOff:0,bX:0,diag:{S,D,ret:0,open:face,L:true}}}
   if(DIAG(u.type)){const S=+u.w||0,D=+u.d||0,ret=Math.max(0,+u.ret||0),open=Math.SQRT2*Math.max(0,S-ret-D),H=u.h-3,n=Math.max(1,+u.doors||1),Wf=Math.max(0,open-3);return {H,Wf,n,k:0,dfH:0,doorH:H,dw:(Wf-3*(n-1))/n,off:0,dOff:0,bX:0,diag:{S,D,ret,open}}}
   const bl=CORNER(u.type)?Math.max(0,+u.blind||TYPES[u.type].blind):0,H=u.h-3,Wf=u.w-3-bl;let n=+u.doors||0,k=+u.drawers||0;
-  if(u.type==='open'||GAP(u.type))n=k=0;if(ISW(u.type)||CORNER(u.type))k=0;
+  if(u.type==='open'||u.type==='mwc'||GAP(u.type))n=k=0;if(ISW(u.type)||CORNER(u.type))k=0;
   let dfH=0,doorH=0;
   if(k&&n){dfH=170;doorH=H-k*(dfH+3)}else if(k){dfH=(H-3*(k-1))/k}else if(n){doorH=H}
   const bR=bl&&u.bside==='R';return {H,Wf,n,k,dfH,doorH,dw:n?(Wf-3*(n-1))/n:0,off:bl,dOff:bR?0:bl,bX:bR?u.w-bl:1.5};
@@ -542,6 +543,7 @@ function compute(p){
     if(GAP(u.type))return;
     nUnits+=q;
     const add=(name,L,W,n,mat,l=0,s=0,cups=0)=>{if(n>0)raw.push({name,L:Math.round(L),W:Math.round(W),qty:n*q,mat:mat.id,l,s,cups,unit:ix+1})};
+    if(u.type==='mwc'){const td=Math.min(d,300);add('Side, sloping front ('+d+' bottom to '+td+' top)',h,d,2,c,1);add('Bottom',w-2*t,d,1,c,1);add('Top',w-2*t,td,1,c,1);add('Back',h-4,w-4,1,bk);hw.hanger+=2*q;hw.screw+=12*q;return}
     if(DIAG(u.type)){const F=fronts(u),dg=F.diag,sh=Math.max(0,+u.shelves||0),nh=F.doorH<=900?2:F.doorH<=1600?3:4;
       const shp=dg.L?'L shape':'corner shape';
       if(dg.L&&dg.open<200)warn.push(nm+': each door works out at only '+Math.round(dg.open)+' mm. Make the unit wider along the walls.');
@@ -778,6 +780,7 @@ function elevation(sv,W0,H0,force){
     if(F.off)g+='<rect x="'+xx(x+F.bX)+'" y="'+yy(y0+h-1.5)+'" width="'+(F.off-1.5)*k+'" height="'+F.H*k+'" fill="'+TOPC+'" stroke="var(--ink)" stroke-width=".6"/>';
     for(let d=0;d<F.n&&F.doorH>0;d++){const dx=x+F.dOff+1.5+d*(F.dw+3);g+='<rect x="'+xx(dx)+'" y="'+yy(top)+'" width="'+F.dw*k+'" height="'+F.doorH*k+'" fill="'+FRONTC+'" stroke="var(--ink)" stroke-width=".8"/>';
       const hx=(F.n>1&&d%2===0)?dx+F.dw-40:dx+40,hy=ISW(u.type)?top-F.doorH+80:top-80;g+='<rect x="'+(xx(hx)-1.5)+'" y="'+yy(hy)+'" width="3" height="'+Math.max(6,140*k)+'" rx="1.5" fill="var(--ink)"/>'}
+    if(u.type==='mwc'){g+='<rect x="'+xx(x+16)+'" y="'+yy(y0+h-16)+'" width="'+(w-32)*k+'" height="'+(h-32)*k+'" fill="'+TOPC+'" stroke="var(--ink)" stroke-width=".6"/>'}
     if(!F.n&&!F.k){const sh=+u.shelves||0;for(let j=1;j<=sh;j++){const sy=y0+h*j/(sh+1);g+='<line x1="'+xx(x)+'" x2="'+xx(x+w)+'" y1="'+yy(sy)+'" y2="'+yy(sy)+'" stroke="var(--ink)" stroke-width=".8"/>'}}
     return g;
   };
@@ -907,7 +910,7 @@ function renderHw(){
 function hwText(){return 'Hardware for '+P().name+'\n'+C.hwRows.map(r=>'- '+r.label+': '+fmt(r.qty,r.k==='rail'?1:0)).join('\n')+'\n'+C.mats.filter(x=>x.edge>0).map(x=>'- '+x.b.name+' edging: '+fmt(x.edge,1)+' m').join('\n')}
 
 function unitDesc(u){const pp=P(),pre=pp.room?'Wall '+(+u.wall+1)+': ':pp.layout==='L'&&u.wall==='B'?'Return wall: ':'';return pre+unitDesc0(u)}
-function unitDesc0(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');if(CORNER(u.type))bits.push('blind panel');if(DIAG(u.type)&&!LSH(u.type))bits.push('angled door');if(LSH(u.type))bits.push('L-shaped, doors meeting in the corner');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
+function unitDesc0(u){if(GAP(u.type))return 'Space for '+TYPES[u.type].n.replace(' space','').toLowerCase()+' (appliance not included)';const F=fronts(u),bits=[];if(F.n)bits.push(F.n+' door'+(F.n>1?'s':''));if(F.k)bits.push(F.k+' drawer'+(F.k>1?'s':''));if(+u.shelves)bits.push(u.shelves+' shel'+(+u.shelves>1?'ves':'f'));if(u.type==='bic'&&+u.rail)bits.push('hanging rail');if(CORNER(u.type))bits.push('blind panel');if(DIAG(u.type)&&!LSH(u.type))bits.push('angled door');if(LSH(u.type))bits.push('L-shaped, doors meeting in the corner');if(u.type==='mwc')bits.push('an open front');return (u.name||TYPES[u.type].n)+(bits.length?' with '+bits.join(', '):'')}
 function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d+n);return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())}
 const nice=ds=>{if(!ds)return'';const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})};
 function quoteLines(){const p=P(),M=C.money,L=[];
