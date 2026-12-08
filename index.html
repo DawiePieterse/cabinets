@@ -58,25 +58,39 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .figs b.tot{color:#ff6b7a}
 .figs span{font-size:13px;color:#b9c6ea}
 .top nav.tabs{display:flex;gap:2px;overflow-x:auto;border-top:1px solid #2a4590;padding-block:0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.proj{position:relative;align-items:center}
+.pact{display:flex;gap:6px}
+.more{display:none}
+.top #projDel.danger{border-color:#e0707e;color:#ffc2c9}
+.top #projDel.danger:hover{background:#7a1f2b;border-color:#ff8a97;color:#fff}
+.tabs a .ic{width:17px;height:17px;opacity:.85}
+.tabs a{display:inline-flex;align-items:center;gap:6px}
 .tabs a{flex:none;color:#c9d4f2;text-decoration:none;padding:10px 14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .tabs a[aria-current=page]{color:#fff;border-color:var(--red)}
 @media(max-width:1180px) and (min-width:761px){.top .wrap{grid-template-columns:auto minmax(0,1fr)}.figs{grid-column:1/-1}}
-@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.proj{flex-wrap:wrap}.proj select{max-width:none;flex:1 1 100%}.proj button{flex:1}.figs{grid-column:1/-1;order:3;gap:14px}.figs b{font-size:21px}.top{position:static}}
+@media(max-width:760px){.proj{flex-wrap:nowrap}.proj select{flex:1 1 auto;min-width:0}.more{display:inline-flex;padding:9px 11px}
+  .pact{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;flex-direction:column;background:#13306e;border:1px solid #3a5aa8;border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .pact.open{display:flex}.pact button{justify-content:flex-start;width:100%;border-color:transparent}
+  .figs{flex-wrap:nowrap;gap:14px;overflow:hidden}.figs b{font-size:19px}.figs span{font-size:11px}
+  .top nav.tabs{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+  .tabs a{padding:9px 10px;font-size:15px}}
+@media(max-width:600px){.lng{display:none}}
+@media(max-width:760px){.top .wrap{grid-template-columns:auto minmax(0,1fr)}.brand{font-size:0;gap:0}.brand svg{width:30px;height:30px}.top nav.tabs{grid-template-columns:none}.proj{flex-wrap:nowrap}.proj select{max-width:none}.figs{grid-column:1/-1;order:3;gap:14px}.figs b{font-size:21px}.top{position:static}}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- Tabler Icons (MIT) --><defs><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /> <path d="M5 12l14 0" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /> <path d="M10 11l0 6" /> <path d="M14 11l0 6" /> <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /> <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4" /> <path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol><symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /> <path d="M12 17v-6" /> <path d="M9.5 14.5l2.5 2.5l2.5 -2.5" /></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h3m9 -9v-5a2 2 0 0 0 -2 -2h-2" /> <path d="M13 17v-1a1 1 0 0 1 1 -1h1m3 0h1a1 1 0 0 1 1 1v1m0 3v1a1 1 0 0 1 -1 1h-1m-3 0h-1a1 1 0 0 1 -1 -1v-1" /> <path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /></symbol><symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" /> <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1" /></symbol><symbol id="i-room" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -1" /> <path d="M4 15a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -3" /> <path d="M14 6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -3" /> <path d="M14 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -1" /></symbol><symbol id="i-units" viewBox="0 0 24 24"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /> <path d="M12 12l8 -4.5" /> <path d="M12 12l0 9" /> <path d="M12 12l-8 -4.5" /></symbol><symbol id="i-cut" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 9h5" /> <path d="M13 15h8" /> <path d="M13 19h5" /> <path d="M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></symbol><symbol id="i-sheets" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></symbol><symbol id="i-hw" viewBox="0 0 24 24"><path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" /></symbol><symbol id="i-quote" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /> <path d="M9 7l1 0" /> <path d="M9 13l6 0" /> <path d="M13 17l2 0" /></symbol><symbol id="i-build" viewBox="0 0 24 24"><path d="M12 4l-8 4l8 4l8 -4l-8 -4" /> <path d="M4 12l8 4l8 -4" /> <path d="M4 16l8 4l8 -4" /></symbol><symbol id="i-setup" viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75" /> <path d="M9 12v2" /> <path d="M6 12v3" /> <path d="M12 12v3" /> <path d="M18 12v3" /> <path d="M15 12v2" /> <path d="M3 3v4" /> <path d="M3 5h18" /> <path d="M21 3v4" /></symbol></defs></svg>
 <header class="top">
   <div class="wrap">
     <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="1" fill="#ffffff"/><path d="M3 15h15M18 6v20M18 20h11" stroke="#d7263d" stroke-width="2"/><rect x="3" y="24.5" width="26" height="1.5" fill="#4f7bff"/></svg>Cabinets</div>
     <div class="proj">
       <select id="projSel" aria-label="Project"></select>
-      <button id="projNew" type="button">New</button>
-      <button id="projDup" type="button">Copy</button>
-      <button id="projDel" type="button">Delete</button>
-      <button id="undoBtn" type="button" disabled>Undo</button>
+      <div class="pact" id="pact"><button id="projNew" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>New</span></button><button id="projDup" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button><button id="projDel" type="button" class="danger"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></button><button id="undoBtn" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span>Undo</span></button></div>
+      <button id="projMore" type="button" class="more" aria-label="Project actions" aria-expanded="false" aria-controls="pact"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
     <div class="figs" id="figs"></div>
   </div>
   <nav class="wrap tabs" id="tabs">
-    <a href="#room">Room</a><a href="#units">Units</a><a href="#cutlist">Cut list</a><a href="#sheets">Board layout</a><a href="#hardware">Hardware</a><a href="#quote">Quote</a><a href="#build">Construction</a><a href="#setup">Setup</a>
+    <a href="#room"><svg class="ic" aria-hidden="true"><use href="#i-room"/></svg><span>Room</span></a><a href="#units"><svg class="ic" aria-hidden="true"><use href="#i-units"/></svg><span>Units</span></a><a href="#cutlist"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg><span>Cut list</span></a><a href="#sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheets"/></svg><span>Board layout</span></a><a href="#hardware"><svg class="ic" aria-hidden="true"><use href="#i-hw"/></svg><span>Hardware</span></a><a href="#quote"><svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg><span>Quote</span></a><a href="#build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg><span>Construction</span></a><a href="#setup"><svg class="ic" aria-hidden="true"><use href="#i-setup"/></svg><span>Setup</span></a>
   </nav>
 </header>
 
@@ -245,7 +259,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 @media(max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="v-quote" class="wrap" hidden>
-  <div class="head"><h2>Quote</h2><div class="tools"><button type="button" class="pri" id="pdfBtn">Download PDF</button><button type="button" id="qCopy">Copy as text</button><a class="btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a></div></div>
+  <div class="head"><h2>Quote</h2><div class="tools"><button type="button" class="pri" id="pdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg><span><span class="lng">Download </span>PDF</span></button><button type="button" id="qCopy"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span>Copy<span class="lng"> as text</span></span></button><a class="btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a></div></div>
   <div class="qgrid">
     <div style="display:grid;gap:16px">
       <div class="panel">
@@ -850,11 +864,11 @@ function renderUnits(){
     (LSH(u.type)?'<span></span>':DIAG(u.type)?num(u,'ret','Side section'):CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
     (u.type==='bic'?'<label class="ck"><input type="checkbox" data-k="rail"'+(+u.rail?' checked':'')+'>Rail</label>':DIAG(u.type)?'<label>Corner side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':CORNER(u.type)?'<label>Blind side<select data-k="bside"><option value="L"'+(u.bside!=='R'?' selected':'')+'>Left</option><option value="R"'+(u.bside==='R'?' selected':'')+'>Right</option></select></label>':'<span></span>')+
-    '<div class="act"><button type="button" data-a="dup" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button><button type="button" data-a="del" aria-label="Remove" title="Remove"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button></div></div>').join('');
+    '<div class="act"><button type="button" data-a="dup" aria-label="Copy" title="Copy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button><button type="button" data-a="del" aria-label="Remove" title="Remove"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button></div></div>').join('');
 }
 function renderOpenings(){const p=P(),L=p.openings||[],hasR=!!p.room;
   ['wallW','wallH','layoutSel','wallBW','opnWin','opnDoor'].forEach(id=>{const el=$('#'+id);if(el){el.disabled=hasR;el.title=hasR?'Set by the room plan':''}});
-  $('#roomEdit').textContent=hasR?'Edit room plan':'Draw room plan';$('#roomNote').textContent=hasR?SHAPES[p.room.shape].n+' room, cabinets on wall '+roomCab(p.room).map((c,i)=>c.on?i+1:0).filter(Boolean).join(', '):'';$('#layoutSel').value=p.layout==='L'?'L':'S';if(document.activeElement!==$('#wallGap'))$('#wallGap').value=p.wallGap===undefined||p.wallGap===''?600:p.wallGap;$('#wbLab').hidden=p.layout!=='L';if(document.activeElement!==$('#wallBW'))$('#wallBW').value=+p.wallBW||'';
+  $('#roomEdit').innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg><span>'+(hasR?'Edit room plan':'Draw room plan')+'</span>';$('#roomNote').textContent=hasR?SHAPES[p.room.shape].n+' room, cabinets on wall '+roomCab(p.room).map((c,i)=>c.on?i+1:0).filter(Boolean).join(', '):'';$('#layoutSel').value=p.layout==='L'?'L':'S';if(document.activeElement!==$('#wallGap'))$('#wallGap').value=p.wallGap===undefined||p.wallGap===''?600:p.wallGap;$('#wbLab').hidden=p.layout!=='L';if(document.activeElement!==$('#wallBW'))$('#wallBW').value=+p.wallBW||'';
   $('#opnList').innerHTML=L.length?L.map((o,i)=>'<div class="orow" data-i="'+i+'"><b>'+oName(L,i)+'</b>'+
     '<label>From left<input type="number" inputmode="numeric" data-o="x" value="'+esc(o.x)+'"></label><label>Width<input type="number" inputmode="numeric" data-o="w" value="'+esc(o.w)+'"></label><label>Height<input type="number" inputmode="numeric" data-o="h" value="'+esc(o.h)+'"></label>'+
     (o.type==='door'?'<span></span>':'<label>Sill height<input type="number" inputmode="numeric" data-o="sill" value="'+esc(o.sill)+'"></label>')+
@@ -1072,7 +1086,7 @@ function changed(structural){save();if(structural){renderTop();renderUnits();ren
 const VIEWS=['room','units','cutlist','sheets','hardware','quote','build','setup'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'units';
   VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v});
-  $$('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $$('#tabs a').forEach(a=>{if(a.hash==='#'+v){a.setAttribute('aria-current','page');try{a.scrollIntoView({inline:'nearest',block:'nearest'})}catch(x){}}else a.removeAttribute('aria-current')});
   if(v==='units')requestAnimationFrame(()=>elevation());if(v==='room')requestAnimationFrame(drawPlanTab);if(v==='build')requestAnimationFrame(renderBuild);if(v==='quote')requestAnimationFrame(drawPaper)}
 addEventListener('hashchange',route);
 
@@ -1138,6 +1152,10 @@ $('#opnList').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('#tplSel').innerHTML=Object.keys(TPL).map(k=>'<option>'+esc(k)+'</option>').join('');
 $('#tplAdd').addEventListener('click',()=>{snap(true);const p=P(),T=TPL[$('#tplSel').value];if(p.room){const m=curWall(p),c=roomCab(p.room),pv=prevW(p.room,m);T.forEach(a=>{const u=fromTpl(a);u.wall=a[10]==='B'&&c[pv].on?pv:m;p.units.push(u)})}else{if(T.some(a=>a[10]==='B')&&p.layout!=='L'){p.layout='L';if(!+p.wallBW)p.wallBW=2000}T.forEach(a=>p.units.push(fromTpl(a)))}changed(true);toast('Added '+$('#tplSel').value)});
 
+const moreSet=o=>{$('#pact').classList.toggle('open',o);$('#projMore').setAttribute('aria-expanded',String(o))};
+$('#projMore').addEventListener('click',e=>{e.stopPropagation();moreSet(!$('#pact').classList.contains('open'))});
+addEventListener('click',e=>{if(!e.target.closest('#pact,#projMore'))moreSet(false)});
+$$('#pact button').forEach(b=>b.addEventListener('click',()=>{if(b.id!=='projDel')setTimeout(()=>moreSet(false),0)}));
 $('#projSel').addEventListener('change',e=>{st.cur=e.target.value;changed(true)});
 
 // ---------- room shapes and the new-project wizard ----------
@@ -1280,8 +1298,8 @@ $('#projNew').addEventListener('click',()=>wzOpen('new'));
 
 ['wallW','wallH'].forEach(k=>$('#'+k).addEventListener('input',e=>{snap();P()[k]=e.target.value===''?0:Math.max(0,+e.target.value);changed(false)}));
 $('#projDup').addEventListener('click',()=>{snap(true);const p=structuredClone(P());p.id=uid();p.name+=' (copy)';p.quoteNo=newProject().quoteNo;p.date=today();p.units.forEach(u=>u.id=uid());st.projects.push(p);st.cur=p.id;changed(true);toast('Project copied')});
-let delArm=0;$('#projDel').addEventListener('click',e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Sure?';setTimeout(()=>{e.target.textContent='Delete'},3000);return}
-  snap(true);st.projects=st.projects.filter(p=>p.id!==st.cur);if(!st.projects.length)st.projects.push(newProject());st.cur=st.projects[0].id;e.target.textContent='Delete';delArm=0;changed(true);toast('Project deleted. Undo is next to it.')});
+let delArm=0;const delLbl=t=>{$('#projDel span').textContent=t};$('#projDel').addEventListener('click',e=>{if(Date.now()-delArm>3000){delArm=Date.now();delLbl('Sure?');$('#pact').classList.add('open');setTimeout(()=>delLbl('Delete'),3000);return}
+  snap(true);st.projects=st.projects.filter(p=>p.id!==st.cur);if(!st.projects.length)st.projects.push(newProject());st.cur=st.projects[0].id;delLbl('Delete');delArm=0;$('#pact').classList.remove('open');changed(true);toast('Project deleted. Undo is next to it.')});
 $('#undoBtn').addEventListener('click',()=>{const s=undo.pop();if(!s)return;st=JSON.parse(s);S=st.set;$('#undoBtn').disabled=!undo.length;save();all();toast('Undone')});
 
 ['name','client','cphone','site','quoteNo','date'].forEach(k=>$('#p_'+k).addEventListener('input',e=>{snap();P()[k]=e.target.value;if(k==='name')renderTop();changed(false)}));
@@ -1311,11 +1329,11 @@ $('#qCopy').addEventListener('click',()=>copy(quoteText(),'Quote'));
 
 // PDF, jsPDF loaded on demand
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-$('#pdfBtn').addEventListener('click',async()=>{const btn=$('#pdfBtn');btn.disabled=true;btn.textContent='Preparing…';
+$('#pdfBtn').addEventListener('click',async()=>{const btn=$('#pdfBtn');btn.disabled=true;btn.querySelector('span').textContent='Preparing…';
   try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     const blob=await buildPdf();await saveFile(fname(P().quoteNo+' '+P().name)+'.pdf',blob,'application/pdf')}
   catch(e){toast('Could not make the PDF. Check your connection.')}
-  btn.disabled=false;btn.textContent='Download PDF'});
+  btn.disabled=false;btn.querySelector('span').innerHTML='<span class="lng">Download </span>PDF'});
 async function drawingPng(){
   const W=1150,H=460,box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;height:'+H+'px;color-scheme:light;background:#fff';
   box.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" style="width:'+W+'px;height:'+H+'px"></svg>';document.body.appendChild(box);
