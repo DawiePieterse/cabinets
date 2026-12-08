@@ -307,6 +307,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .xr .rl{stroke:var(--red);stroke-width:3;stroke-linecap:round}
 .xr .hg{fill:none;stroke:var(--red);stroke-width:1.2}
 .xr .ph{fill:#e08a00;stroke:#8a5200;stroke-width:.8}
+.xr .sp{fill:var(--card);stroke:#0f97b0;stroke-width:1.2}.spk{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid #0f97b0;background:var(--card)}
 .cc .pk h4{margin:10px 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}.phk{display:inline-block;width:14px;height:8px;border-radius:50%;background:#e08a00;border:1px solid #8a5200}
 .xr .dm{fill:var(--mute);font-size:12px;font-family:Barlow,sans-serif}
 .xr .dl{stroke:var(--mute);stroke-width:.8}
@@ -326,7 +327,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <div class="head"><h2>Construction</h2><span class="mute" id="buildWall">See-through view, to scale. Doors and drawer fronts dashed.</span></div>
   <div class="fig xr" id="xrAll" style="height:clamp(260px,34vw,380px)"><svg id="xrAllSvg" role="img" aria-label="See-through view of all cabinets"></svg></div>
   <div class="wchips" id="buildChips" hidden></div>
-  <div class="key"><span><i style="background:color-mix(in srgb,var(--ply) 32%,var(--card));border:1px solid var(--ink)"></i>Carcass board, cut edge</span><span><i style="border:1.5px dashed var(--red)"></i>Door / drawer front</span><span><i style="border:1px dashed var(--ink)"></i>Drawer box</span><span><i style="background:var(--mute)"></i>Runner / hardboard</span><span><i style="background:var(--red);height:3px"></i>Hanging rail</span><span><i style="border:1.2px solid var(--red);border-radius:50%;width:12px"></i>Hinge cup</span><span id="phKey"><i class="phk" style="width:14px;height:8px"></i>Pocket hole</span></div>
+  <div class="key"><span><i style="background:color-mix(in srgb,var(--ply) 32%,var(--card));border:1px solid var(--ink)"></i>Carcass board, cut edge</span><span><i style="border:1.5px dashed var(--red)"></i>Door / drawer front</span><span><i style="border:1px dashed var(--ink)"></i>Drawer box</span><span><i style="background:var(--mute)"></i>Runner / hardboard</span><span><i style="background:var(--red);height:3px"></i>Hanging rail</span><span><i style="border:1.2px solid var(--red);border-radius:50%;width:12px"></i>Hinge cup</span><span><i class="spk" style="width:9px;height:9px"></i>Shelf-pin hole</span><span id="phKey"><i class="phk" style="width:14px;height:8px"></i>Pocket hole</span></div>
   <div class="cards" id="buildCards"></div>
 </section>
 
@@ -1002,6 +1003,14 @@ function pockets(u){
   if((['bic','tall','open'].includes(u.type)&&w>1000))add('Divider','one face, top and bottom edge',d,2,'bottom and top');
   const F=fronts(u);if(F.k){const bh=Math.max(70,Math.min(F.dfH-50,180));add('Drawer front/back','outside face',bh,2,'drawer sides',2*F.k)}
   return L}
+// adjustable shelves: 5 mm pin holes, two rows 50 mm in from the front and back edges, 32 mm apart, a few above and below each shelf
+const SP={dia:5,depth:10,inset:50,pitch:32,each:2};
+function shelfHoles(u){if(GAP(u.type)||DIAG(u.type)||u.type==='mwc')return null;const L=lay(u,0);if(!L.shelves.length)return null;
+  const t=L.t,h=+u.h,d=+u.d,lo=t+SP.pitch/2,hi=h-t-SP.pitch/2,set=new Set();
+  L.shelves.filter(s=>s.xs===L.shelves[0].xs).forEach(s=>{for(let n=-SP.each;n<=SP.each;n++){const y=Math.round(s.y+n*SP.pitch);if(y>=lo&&y<=hi)set.add(y)}});
+  const hs=[...set].sort((a,b)=>a-b),rows=[SP.inset,d-SP.inset],faces=2*L.sec;return {hs,rows,faces,count:hs.length*rows.length*faces,sec:L.sec}}
+function shelfMarks(u,X,Y,k,x,y0,side){const S0=shelfHoles(u);if(!S0)return '';const t=+B(P().carcass).t||16,w=+u.w,r=Math.max(1.4,2.5*k),c=(cx,cy)=>'<circle cx="'+X(cx).toFixed(1)+'" cy="'+Y(cy).toFixed(1)+'" r="'+r.toFixed(1)+'" class="sp"/>';let g='';
+  S0.hs.forEach(hy=>{if(side)S0.rows.forEach(rx=>{g+=c(x+rx,y0+hy)});else{const xs=[x+t+4,x+w-t-4];if(S0.sec>1){const sw=(w-3*t)/2;xs.push(x+t+sw-4,x+t+sw+t+4)}xs.forEach(cx=>{g+=c(cx,y0+hy)})}});return g}
 function pocketMarks(u,X,Y,k,x,y0,side){ // side=false: front view, true: side section
   const P0=pockets(u);if(!P0.length||DIAG(u.type))return '';const t=+B(P().carcass).t||16,h=+u.h,r=Math.max(2.2,9*k);let g='';
   const dot=(cx,cy)=>'<ellipse cx="'+X(cx).toFixed(1)+'" cy="'+Y(cy).toFixed(1)+'" rx="'+r.toFixed(1)+'" ry="'+(r*.55).toFixed(1)+'" class="ph"/>';
@@ -1096,7 +1105,7 @@ function renderBuild(){
     const sv=card.querySelector('svg'),W2=sv.clientWidth,H2=sv.clientHeight;
     if(W2&&H2){const gap=60,k=Math.min((W2-40-20-gap)/(w+d+ft0()+3),(H2-20-36)/(h+leg)),tot=(w+gap/k+d+ft0()+3)*k,ox=(W2-tot)/2+12,gy=H2-34;
       const X=v=>ox+v*k,Y=v=>gy-v*k,sx=w+gap/k+ft0()+1;
-      let o='<line x1="8" x2="'+(W2-8)+'" y1="'+gy+'" y2="'+gy+'" class="dl"/>'+xray(u,X,Y,k,0,leg)+sectionView(u,X,Y,k,sx,leg)+pocketMarks(u,X,Y,k,0,leg,false)+pocketMarks(u,X,Y,k,sx,leg,true);
+      let o='<line x1="8" x2="'+(W2-8)+'" y1="'+gy+'" y2="'+gy+'" class="dl"/>'+xray(u,X,Y,k,0,leg)+sectionView(u,X,Y,k,sx,leg)+pocketMarks(u,X,Y,k,0,leg,false)+pocketMarks(u,X,Y,k,sx,leg,true)+shelfMarks(u,X,Y,k,0,leg,false)+shelfMarks(u,X,Y,k,sx,leg,true);
       o+='<text x="'+X(w/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+w+' wide · inside '+(w-2*(+c.t||16))+'</text>';
       o+='<text x="'+X(sx+d/2)+'" y="'+(gy+16)+'" text-anchor="middle" class="dm">'+d+' deep</text>';
       o+='<text x="'+X(sx+d/2)+'" y="'+(gy+30)+'" text-anchor="middle" class="dm">Side section</text>';
@@ -1114,7 +1123,8 @@ function renderBuild(){
      if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
     card.querySelector('.nt').textContent=n.join(' ');
     {const pk=pockets(u),el=card.querySelector('.pk'),tot=pk.reduce((a,o)=>a+o.count,0);
-     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Hole centres, at each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+'</td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from bottom: ':'from front: ')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':''}
+     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Hole centres, at each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+'</td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from bottom: ':'from front: ')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':'';
+     const sh=shelfHoles(u);if(sh)el.innerHTML+='<h4><i class="spk"></i>Shelf-pin holes · '+sh.count+' per unit'+(q>1?' · '+sh.count*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th class="num">Holes</th><th>Heights from the bottom of the side</th></tr></thead><tbody><tr><td>'+(sh.sec>1?'Sides ×2 inside faces, divider both faces':'Sides ×2, inside faces')+' <span class="mute">'+SP.dia+' mm Ø, '+SP.depth+' mm deep, two rows '+SP.inset+' mm in from the front and back edges</span></td><td class="num">'+sh.count+'</td><td>'+sh.hs.join(' · ')+' mm</td></tr></tbody></table></div>'}
     card.querySelector('.parts tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
   });
 }
