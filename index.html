@@ -163,7 +163,7 @@ main section[hidden]{display:none}
 .wchips button.drop{outline:3px solid var(--wc);outline-offset:2px;background:color-mix(in srgb,var(--wc) 25%,var(--card))}
 body.dragging-u{cursor:grabbing;user-select:none}
 .u{padding:8px 10px;gap:4px 6px}
-@media(min-width:901px){.u{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) repeat(7,minmax(50px,.7fr)) auto auto}.u.l{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) minmax(46px,.4fr) repeat(7,minmax(50px,.7fr)) auto auto}}
+@media(min-width:901px){.u{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) repeat(8,minmax(50px,.7fr)) auto auto}.u.l{grid-template-columns:auto minmax(120px,1.6fr) minmax(110px,1.3fr) minmax(46px,.4fr) repeat(8,minmax(50px,.7fr)) auto auto}}
 .u input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .u input[type=number]::-webkit-inner-spin-button,.u input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .u label{font-size:12px;gap:1px}
@@ -175,8 +175,8 @@ body.dragging-u{cursor:grabbing;user-select:none}
 .u .act{align-self:end}
 .u .act button{min-height:36px;padding:4px 9px}
 .u .act svg{width:16px;height:16px;display:block}
-@media(max-width:1400px) and (min-width:901px){.u.l{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) minmax(44px,.4fr) repeat(7,minmax(46px,.7fr)) auto auto}.u.l .no,.u.l .nm,.u.l .act{grid-column:auto}.u.l .act{justify-content:flex-start}}
-@media(max-width:1100px) and (min-width:901px){.u{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) repeat(7,minmax(46px,.7fr)) auto auto}.u .no,.u .nm,.u .act{grid-column:auto}.u .act{justify-content:flex-start}}
+@media(max-width:1400px) and (min-width:901px){.u.l{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) minmax(44px,.4fr) repeat(8,minmax(46px,.7fr)) auto auto}.u.l .no,.u.l .nm,.u.l .act{grid-column:auto}.u.l .act{justify-content:flex-start}}
+@media(max-width:1100px) and (min-width:901px){.u{grid-template-columns:auto minmax(110px,1.6fr) minmax(100px,1.3fr) repeat(8,minmax(46px,.7fr)) auto auto}.u .no,.u .nm,.u .act{grid-column:auto}.u .act{justify-content:flex-start}}
 @media(max-width:900px){.u .no{display:flex;gap:8px;align-items:center;justify-items:start}}
 </style>
 <main>
@@ -871,7 +871,7 @@ function renderUnits(){
     '<label class="nm">Name<input data-k="name" value="'+esc(u.name)+'"></label>'+
     '<label class="ty">Type<select data-k="type">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(k===u.type?' selected':'')+'>'+t.n+'</option>').join('')+'</select></label>'+
     (p.room?'':p.layout==='L'?'<label>Wall<select data-k="wall"><option value="A"'+(u.wall!=='B'?' selected':'')+'>A back</option><option value="B"'+(u.wall==='B'?' selected':'')+'>B left</option></select></label>':'')+
-    num(u,'w','Width',150)+num(u,'h','Height',150)+num(u,'d','Depth',100)+num(u,'qty','Qty')+
+    num(u,'w','Width',150)+num(u,'h','Height',150)+num(u,'d','Depth',100)+num(u,'qty','Qty')+'<label title="Space before this unit, from the cabinet before it (or the corner)">Gap<input type="number" inputmode="numeric" min="0" step="10" data-k="gap" value="'+esc(+u.gap||0)+'"></label>'+
     (u.type==='open'||GAP(u.type)?'<span></span>':num(u,'doors','Doors'))+
     (LSH(u.type)?'<span></span>':DIAG(u.type)?num(u,'ret','Side section'):CORNER(u.type)?num(u,'blind','Blind'):u.type==='open'||ISW(u.type)||GAP(u.type)?'<span></span>':num(u,'drawers','Drawers'))+
     (GAP(u.type)?'<span></span>':num(u,'shelves','Shelves'))+
@@ -1154,7 +1154,7 @@ function planRedraw(svg){svg.id==='planSvg'?elevation(svg,0,0,'plan'):elevation(
     e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
     const ws=dragWalls(p),w=ws.find(x=>p.room?x.wi===+u.wall:true)||ws[0],pos=runPos(p,w,p.units)[i];
     pd={svg,u,x0:e.clientX,y0:e.clientY,moved:false,grab:runAt(w,toPlan(svg,e))-(pos?pos.s:0),gap0:+u.gap||0,wall0:u.wall,order0:p.units.slice()}});
-  svg.addEventListener('dblclick',e=>{const el=hitUnit(svg,e);if(!el||!planSvgOK(svg))return;const u=P().units[+el.dataset.ui];if(u&&+u.gap){snap(true);u.gap=0;changed(false);toast('Gap closed')}});
+  svg.addEventListener('dblclick',e=>{const el=hitUnit(svg,e);if(!el||!planSvgOK(svg))return;const p=P(),u=p.units[+el.dataset.ui];if(!u)return;if(p.room&&!p.listAll&&+u.wall!==curWall(p)){p.viewWall=+u.wall;applyRoom(p);changed(true)}if(location.hash!=='#units')location.hash='#units';setTimeout(()=>{const c=$('#ulist .u[data-id="'+u.id+'"]'),g=c&&c.querySelector('[data-k="gap"]');if(g){c.scrollIntoView({block:'center'});g.focus();g.select()}},120)});
 });
 addEventListener('pointermove',e=>{if(!pd)return;if(!pd.moved&&Math.hypot(e.clientX-pd.x0,e.clientY-pd.y0)<5)return;if(!pd.moved){pd.moved=true;snap(true)}
   const p=P(),u=pd.u,q=toPlan(pd.svg,e),ws=dragWalls(p);
@@ -1165,12 +1165,12 @@ addEventListener('pointermove',e=>{if(!pd)return;if(!pd.moved&&Math.hypot(e.clie
   let pdes=Math.max(0,Math.min(w.len-Wb,runAt(w,q)-pd.grab));
   const allow=(runPos(p,w,p.units.map(x=>x===u?{...x,gap:0}:same(x)?{...x,qty:0}:x))[p.units.indexOf(u)]||{s:0}).s;
   const pos=runPos(p,w,p.units.map(x=>x===u?{...x,qty:0}:x)),others=p.units.map((x,j)=>({x,j})).filter(o=>same(o.x)&&pos[o.j]).map(o=>({x:o.x,...pos[o.j]})).sort((a,b)=>a.s-b.s);
-  const k=others.filter(o=>(o.s+o.e)/2<pdes+Wb/2).length,prevEnd=k?others[k-1].e:allow;
-  u.gap=Math.max(0,Math.round((pdes-prevEnd)/10)*10);
+  const k=others.filter(o=>(o.s+o.e)/2<pdes+Wb/2).length;
+  u.gap=pd.gap0; // snap to the neighbour; only a typed gap is kept
   p.units.splice(p.units.indexOf(u),1);const ins=k<others.length?p.units.indexOf(others[k].x):others.length?p.units.indexOf(others[others.length-1].x)+1:p.units.length;p.units.splice(ins,0,u);
   planRedraw(pd.svg);
   const np=runPos(p,w,p.units)[p.units.indexOf(u)]||{s:pdes,e:pdes+Wb},left=w.R?w.len-np.e:np.s,tip=$('#dragTip');
-  tip.textContent=(p.room?'Wall '+(w.wi+1)+' · ':'')+'left edge '+fmt(left)+' mm'+(u.gap?' · gap '+fmt(u.gap):'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.hidden=false});
+  const nb=k?others[k-1].x:null;tip.textContent=(p.room?'Wall '+(w.wi+1)+' · ':'')+(nb?'after '+(nb.name||'unit')+' '+(p.units.indexOf(nb)+1):'at the corner')+' · left edge '+fmt(left)+' mm'+(u.gap?' · gap '+fmt(u.gap):'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.hidden=false});
 const pdEnd=()=>{if(!pd)return;const d=pd;pd=null;$('#dragTip').hidden=true;if(d.moved){changed(true)}};
 addEventListener('pointerup',pdEnd);addEventListener('pointercancel',pdEnd);
 // add menus
