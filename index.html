@@ -990,7 +990,7 @@ function renderSetup(){
 
 // ---------- construction (see-through) ----------
 // pocket holes: 50 mm in from each edge, no more than 200 mm apart; two holes on narrow parts
-const PH=len=>{len=+len||0;if(len<60)return [Math.round(len/2)];if(len<=140)return [25,Math.round(len-25)];const n=Math.ceil((len-100)/200)+1;return Array.from({length:n},(_,j)=>Math.round(50+j*(len-100)/(n-1)))};
+const PH=len=>{len=+len||0;if(len<60)return [Math.round(len/2)];if(len<=140)return [25,Math.round(len-25)];const n=Math.ceil((len-100)/200)+1;return Array.from({length:n},(_,j)=>j===n-1?Math.round(len-50):Math.round((50+j*(len-100)/(n-1))/5)*5)};
 const pocketOn=()=>(P().joint||'pocket')==='pocket';
 function pockets(u){
   if(GAP(u.type)||!pocketOn())return [];
@@ -1114,7 +1114,7 @@ function renderBuild(){
      if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
     card.querySelector('.nt').textContent=n.join(' ');
     {const pk=pockets(u),el=card.querySelector('.pk'),tot=pk.reduce((a,o)=>a+o.count,0);
-     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Measured from the front edge, each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+'</td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from the bottom edge: ':'')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':''}
+     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Hole centres, at each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+'</td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from bottom: ':'from front: ')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':''}
     card.querySelector('.parts tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
   });
 }
