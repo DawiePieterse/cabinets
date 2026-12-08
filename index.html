@@ -506,8 +506,8 @@ const DEF_SET={biz:'Your business name',phone:'082 555 0123',email:'quotes@examp
   bank:'',terms:'60% deposit to confirm the order, balance on installation. Lead time about 10 to 15 working days from deposit. Prices are based on the sizes listed; site changes are quoted separately.',valid:14,deposit:60,
   boards:[{id:'c16',name:'16mm white melamine',t:16,L:2750,W:1830,price:780,grain:false},{id:'f16',name:'16mm woodgrain melamine',t:16,L:2750,W:1830,price:1150,grain:true},{id:'g16',name:'16mm gloss white MDF',t:16,L:2750,W:1830,price:1650,grain:false},{id:'hb3',name:'3mm white hardboard',t:3,L:2440,W:1220,price:210,grain:false}],
   rates:{edge:9,cut:95,cup:5,assy:320,inst:250,markup:35},
-  hw:{hinge:21,runner:83,handle:18,leg:18,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2}};
-const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Round leg, adjustable, H100 × Ø50 mm, black (Gelmar 3498)',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50'};
+  hw:{hinge:21,runner:83,handle:18,leg:18,pin:0.8,hanger:28,rail:75,railEnd:12,screw:1.2,pocket:0.6}};
+const HWN={hinge:'Star soft-close hinge, full overlay 110°, 0 mm cam plate (Gelmar 211)',runner:'Soft-close ball-bearing runner H45, 35 kg (pair)',handle:'Ashton handle, black, 128 mm centres (Gelmar 8836)',leg:'Round leg, adjustable, H100 × Ø50 mm, black (Gelmar 3498)',pin:'Shelf pin',hanger:'Wall cabinet hanger',rail:'Hanging rail (per m)',railEnd:'Rail end socket',screw:'Confirmat screw 7×50',pocket:'Pocket-hole screw 25 mm, one per pocket hole'};
 const newProject=(name='New project')=>({id:uid(),name,client:'',cphone:'',site:'',quoteNo:'Q'+today().replace(/-/g,'').slice(2,6)+'-'+String(Math.floor(Math.random()*900)+100),date:today(),carcass:'c16',front:'f16',back:'hb3',layout:'S',wallBW:0,wallW:0,wallH:0,openings:[],services:[],units:[],extras:[]});
 function sample(){const p=newProject('Sample: kitchen, Naidoo');p.client='Mrs P. Naidoo';p.cphone='082 555 0199';p.site='14 Sample Street, Durbanville';p.wallW=3200;p.wallH=2400;p.services=[{type:'water',x:380,h:450,wall:'A'},{type:'waste',x:440,h:350,wall:'A'},{type:'power',x:1300,h:1150,wall:'A'}];
   p.units=TPL['Straight kitchen 2.4 m'].map(fromTpl).concat([fromTpl(TPL['Pantry 600'][0])]);p.extras=[{d:'Postform worktop 3.0 m, fitted',a:2650},{d:'Delivery',a:450}];return p}
@@ -563,14 +563,14 @@ function wallChecks(p,warn){
 }
 function compute(p){
   setWY(p);
-  const raw=[],warn=[],hw={hinge:0,runner:{},handle:0,leg:0,pin:0,hanger:0,rail:0,railEnd:0,screw:0};let nUnits=0;
+  const raw=[],warn=[],hw={hinge:0,runner:{},handle:0,leg:0,pin:0,hanger:0,rail:0,railEnd:0,screw:0,pocket:0};let nUnits=0;
   const c=B(p.carcass),f=B(p.front),bk=B(p.back),t=+c.t||16;
   p.units.forEach((u,ix)=>{
     const q=Math.max(0,Math.round(+u.qty||0)),w=+u.w,h=+u.h,d=+u.d,nm=(ix+1)+'. '+(u.name||TYPES[u.type].n);
     if(!q)return;
     if(!(w>=150&&h>=150&&d>=100)){warn.push(nm+': check the sizes (minimum 150 × 150 × 100 mm).');return}
     if(GAP(u.type))return;
-    nUnits+=q;
+    nUnits+=q;if(pocketOn())hw.pocket+=pockets(u).reduce((a,o)=>a+o.count,0)*q;
     const add=(name,L,W,n,mat,l=0,s=0,cups=0)=>{if(n>0)raw.push({name,L:Math.round(L),W:Math.round(W),qty:n*q,mat:mat.id,l,s,cups,unit:ix+1})};
     if(u.type==='mwc'){const td=Math.min(d,300);add('Side, sloping front ('+d+' bottom to '+td+' top)',h,d,2,c,1);add('Bottom',w-2*t,d,1,c,1);add('Top',w-2*t,td,1,c,1);add('Back',h-4,w-4,1,bk);hw.hanger+=2*q;hw.screw+=12*q;return}
     if(DIAG(u.type)){const F=fronts(u),dg=F.diag,sh=Math.max(0,+u.shelves||0),nh=F.doorH<=900?2:F.doorH<=1600?3:4;
@@ -632,7 +632,7 @@ function compute(p){
   hp('hinge',HWN.hinge,hw.hinge);
   Object.keys(hw.runner).sort((a,b)=>a-b).forEach(l=>hp('runner','Soft-close ball-bearing runner H45, '+l+' mm (pair)'+(+l===500?' (Gelmar 7018)':''),hw.runner[l]));
   hp('handle',HWN.handle,hw.handle);hp('leg',HWN.leg,hw.leg);hp('pin',HWN.pin,hw.pin);hp('hanger',HWN.hanger,hw.hanger);
-  hp('rail',HWN.rail,Math.ceil(hw.rail*10)/10);hp('railEnd',HWN.railEnd,hw.railEnd);hp('screw',HWN.screw,Math.ceil(hw.screw/50)*50);
+  hp('rail',HWN.rail,Math.ceil(hw.rail*10)/10);hp('railEnd',HWN.railEnd,hw.railEnd);if(pocketOn())hp('pocket',HWN.pocket,hw.pocket);else hp('screw',HWN.screw,Math.ceil(hw.screw/50)*50);
   const boards=mats.reduce((a,x)=>a+x.n*(+x.b.price||0),0),sheets=mats.reduce((a,x)=>a+x.n,0),edgeM=mats.reduce((a,x)=>a+x.edge,0);
   const cups=rows.reduce((a,r)=>a+(r.cups||0)*r.qty,0),cupC=cups*(+rt.cup||0),cut=sheets*(+rt.cut||0),edgeC=edgeM*(+rt.edge||0),hwT=hwRows.reduce((a,r)=>a+r.tot,0),assy=nUnits*(+rt.assy||0),inst=nUnits*(+rt.inst||0);
   const cost=boards+cut+edgeC+cupC+hwT+assy+inst;
@@ -934,7 +934,7 @@ function renderHw(){
     '<tr><td><b>Hardware cost</b></td><td></td><td></td><td class="num"><b>'+R(tot)+'</b></td></tr></tbody></table></div>':'<div class="empty">No hardware yet.</div>')+
     '<div class="mat"><h3>Edging</h3><span class="mute">Includes '+S.edgeAllow+'% waste</span></div><div class="scroll"><table class="stack"><thead><tr><th>Colour (matches board)</th><th class="num">Metres</th></tr></thead><tbody>'+
     C.mats.filter(x=>x.edge>0).map(x=>'<tr><td data-l="Colour">'+esc(x.b.name)+' edging, 22 × 1 mm</td><td data-l="Metres" class="num">'+fmt(x.edge,1)+'</td></tr>').join('')+'</tbody></table></div>'+
-    '<p class="mute" style="font-size:14px">Counts are estimates: 2 hinges per door to 900 mm, 3 to 1 600 mm, 4 above; 4 legs per floor unit (6 over 900 mm wide); 4 pins per shelf; screws rounded up to boxes of 50. Check hinge positions against handles and appliances.</p>';
+    '<p class="mute" style="font-size:14px">Counts are estimates: 2 hinges per door to 900 mm, 3 to 1 600 mm, 4 above; 4 legs per floor unit (6 over 900 mm wide); 4 pins per shelf; '+(pocketOn()?'one 25 mm pocket-hole screw per pocket hole (see Construction for positions).':'confirmat screws rounded up to boxes of 50.')+' Check hinge positions against handles and appliances.</p>';
 }
 function hwText(){return 'Hardware for '+P().name+'\n'+C.hwRows.map(r=>'- '+r.label+': '+fmt(r.qty,r.k==='rail'?1:0)).join('\n')+'\n'+C.mats.filter(x=>x.edge>0).map(x=>'- '+x.b.name+' edging: '+fmt(x.edge,1)+' m').join('\n')}
 
@@ -1408,7 +1408,7 @@ $('#boardRows').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('#boardAdd').addEventListener('click',()=>{snap(true);S.boards.push({id:uid(),name:'New board',t:16,L:2750,W:1830,price:900,grain:false});renderSetup();changed(false)});
 $('#bkDl').addEventListener('click',()=>saveFile('Cabinets backup '+today()+'.json',JSON.stringify(st,null,1),'application/json'));
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.projects))throw 0;snap(true);st=d;load2();toast('Backup restored')}catch(x){toast('That file is not a Cabinets backup')}e.target.value=''});
-function load2(){st.set=Object.assign(structuredClone(DEF_SET),st.set);S=st.set;if(!st.projects.some(p=>p.id===st.cur))st.cur=st.projects[0].id;save();all()}
+function load2(){st.set=Object.assign(structuredClone(DEF_SET),st.set);st.set.hw={...DEF_SET.hw,...st.set.hw};st.set.rates={...DEF_SET.rates,...st.set.rates};S=st.set;if(!st.projects.some(p=>p.id===st.cur))st.cur=st.projects[0].id;save();all()}
 
 $('#csvDl').addEventListener('click',()=>saveFile(fname(P().name)+' cutting list.csv',csv(),'text/csv'));
 $('#csvCopy').addEventListener('click',()=>copy(csv(),'CSV'));
