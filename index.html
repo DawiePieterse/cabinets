@@ -322,6 +322,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 <section id="v-build" class="wrap" hidden>
   <div class="head"><h2>Construction</h2><span class="mute" id="buildWall">See-through view, to scale. Doors and drawer fronts dashed.</span></div>
   <div class="fig xr" id="xrAll" style="height:clamp(260px,34vw,380px)"><svg id="xrAllSvg" role="img" aria-label="See-through view of all cabinets"></svg></div>
+  <div class="wchips" id="buildChips" hidden></div>
   <div class="key"><span><i style="background:color-mix(in srgb,var(--ply) 32%,var(--card));border:1px solid var(--ink)"></i>Carcass board, cut edge</span><span><i style="border:1.5px dashed var(--red)"></i>Door / drawer front</span><span><i style="border:1px dashed var(--ink)"></i>Drawer box</span><span><i style="background:var(--mute)"></i>Runner / hardboard</span><span><i style="background:var(--red);height:3px"></i>Hanging rail</span><span><i style="border:1.2px solid var(--red);border-radius:50%;width:12px"></i>Hinge cup</span></div>
   <div class="cards" id="buildCards"></div>
 </section>
@@ -1038,7 +1039,8 @@ function sectionView(u,X,Y,k,x,y0){
 function renderBuild(){
   if($('#v-build').hidden)return;
   const p0=P(),p=viewP(p0),allU=p0.units.filter(u=>+u.qty&&+u.w>=150&&+u.h>=150&&+u.d>=100),units=allU.filter(u=>!GAP(u.type));
-  {const t=$('#buildWall');if(t)t.textContent=p0.room?'Overview shows wall '+(curWall(p0)+1)+'. Pick the wall on the Units tab.':'See-through view, to scale. Doors and drawer fronts dashed.'}
+  {const t=$('#buildWall');if(t)t.textContent=p0.room?'See-through view of wall '+(curWall(p0)+1)+'. Tap a wall below to switch.':'See-through view, to scale. Doors and drawer fronts dashed.'}
+  {const ch=$('#buildChips');if(!p0.room)ch.hidden=true;else{const c=roomCab(p0.room),wl=roomWalls(roomPts(p0.room)),cw=curWall(p0);ch.hidden=false;ch.innerHTML=c.map((x,i)=>x.on?'<button type="button" data-w="'+i+'" style="--wc:'+wcol(i)+'" aria-pressed="'+(i===cw)+'"><i></i>Wall '+(i+1)+' <span class="mute">'+fmt(wl[i].len)+' · '+p0.units.filter(u=>+u.wall===i&&+u.qty>0).length+' units</span></button>':'').join('')}}
   // overview
   const s=$('#xrAllSvg'),W=s.clientWidth,H=s.clientHeight;
   if(W&&H){const PL=placeUnits(p,u=>allU.includes(u)),floor=PL.floor,wall=PL.wall;
@@ -1178,6 +1180,7 @@ addEventListener('click',e=>{if(!e.target.closest('.addm'))menusClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape')menusClose()});
 $$('.menu [data-add]').forEach(b=>b.addEventListener('click',()=>setTimeout(menusClose,0)));
 $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{snap(true);const p=P(),nu=mkUnit(b.dataset.add);if(p.room)nu.wall=curWall(p);p.units.push(nu);changed(true);setTimeout(()=>{const l=$$('#ulist .u');l[l.length-1]?.scrollIntoView({block:'nearest'})},0)}));
+$('#buildChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const p=P();p.listAll=false;p.viewWall=+b.dataset.w;applyRoom(p);changed(true);renderBuild()});
 $('#wallChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const p=P();if(b.dataset.w==='all'){p.listAll=!p.listAll;changed(true);return}p.listAll=false;p.viewWall=+b.dataset.w;applyRoom(p);changed(true);renderOpenings();renderServices()});
 $('#wallPick').addEventListener('change',e=>{const p=P();p.viewWall=+e.target.value;p.listAll=false;applyRoom(p);changed(true);renderOpenings();renderServices()});
 $('#viewSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;save();elevation()});
