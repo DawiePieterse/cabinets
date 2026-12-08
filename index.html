@@ -307,6 +307,10 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .xr .rl{stroke:var(--red);stroke-width:3;stroke-linecap:round}
 .xr .hg{fill:none;stroke:var(--red);stroke-width:1.2}
 .xr .ph{fill:#e08a00;stroke:#8a5200;stroke-width:.8}
+.iso polygon{stroke:var(--ink);stroke-width:.7;stroke-linejoin:round}
+.iso .pi.t{fill:color-mix(in srgb,var(--ply) 16%,var(--card))}.iso .pi.f{fill:color-mix(in srgb,var(--ply) 30%,var(--card))}.iso .pi.r{fill:color-mix(in srgb,var(--ply) 44%,var(--card))}
+.iso .gh{fill-opacity:.35!important}.iso .bki{fill:color-mix(in srgb,var(--mute) 22%,var(--card))}.iso .bxi{fill:color-mix(in srgb,var(--ink) 6%,var(--card));stroke-width:.5}.iso .lgi{fill:color-mix(in srgb,var(--ink) 70%,var(--card))}
+.iso .fr{fill:color-mix(in srgb,var(--red) 4%,transparent);stroke:var(--red);stroke-width:1.1;stroke-dasharray:6 4}
 .xr .sp{fill:var(--card);stroke:#0f97b0;stroke-width:1.2}.spk{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid #0f97b0;background:var(--card)}
 .cc .pk h4{margin:10px 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}.phk{display:inline-block;width:14px;height:8px;border-radius:50%;background:#e08a00;border:1px solid #8a5200}
 .xr .dm{fill:var(--mute);font-size:12px;font-family:Barlow,sans-serif}
@@ -1011,6 +1015,52 @@ function shelfHoles(u){if(GAP(u.type)||DIAG(u.type)||u.type==='mwc')return null;
   const hs=[...set].sort((a,b)=>a-b),rows=[SP.inset,d-SP.inset],faces=2*L.sec;return {hs,rows,faces,count:hs.length*rows.length*faces,sec:L.sec}}
 function shelfMarks(u,X,Y,k,x,y0,side){const S0=shelfHoles(u);if(!S0)return '';const t=+B(P().carcass).t||16,w=+u.w,r=Math.max(1.4,2.5*k),c=(cx,cy)=>'<circle cx="'+X(cx).toFixed(1)+'" cy="'+Y(cy).toFixed(1)+'" r="'+r.toFixed(1)+'" class="sp"/>';let g='';
   S0.hs.forEach(hy=>{if(side)S0.rows.forEach(rx=>{g+=c(x+rx,y0+hy)});else{const xs=[x+t+4,x+w-t-4];if(S0.sec>1){const sw=(w-3*t)/2;xs.push(x+t+sw-4,x+t+sw+t+4)}xs.forEach(cx=>{g+=c(cx,y0+hy)})}});return g}
+// ---------- isometric view of one cabinet: carcass solid, right side see-through, fronts dashed ----------
+function isoView(svg,u){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const t=+B(P().carcass).t||16,ft=+B(P().front).t||16,w=+u.w,h=+u.h,d=+u.d,lg=LEGS.includes(u.type)?100:0,C=.8660254,S5=.5;
+  const pr=(x,y,z)=>[(x-z)*C,(x+z)*S5-(y+lg)],L=[];// L: list of {pts:[[x,y,z]..],cls}
+  const quad=(pts,cls)=>L.push({pts,cls});
+  const box=(x0,y0,z0,dx,dy,dz,cls)=>{const x1=x0+dx,y1=y0+dy,z1=z0+dz;
+    quad([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]],cls+' r');quad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],cls+' f');quad([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],cls+' t')};
+  const dot=(x,y,z,cls)=>L.push({pts:[[x,y,z]],dot:1,cls});
+  const slab=(poly,y0,y1,cls)=>{let A=0;poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length];A+=a[0]*b[1]-b[0]*a[1]});
+    const ed=[];poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],n=A>0?[dz,-dx]:[-dz,dx];if(n[0]+n[1]>0)ed.push({a,b,m:(a[0]+b[0]+a[1]+b[1])/2})});
+    ed.sort((p,q)=>p.m-q.m).forEach(e=>quad([[e.a[0],y0,e.a[1]],[e.b[0],y0,e.b[1]],[e.b[0],y1,e.b[1]],[e.a[0],y1,e.a[1]]],cls+' f'));
+    quad(poly.map(q=>[q[0],y1,q[1]]),cls+' t')};
+  const legs=pts=>{if(!lg)return;pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).forEach(q=>box(q[0],-lg,q[1],40,lg,40,'lgi'))};
+  if(DIAG(u.type)){const Sx=w,D=d,rt=LSH(u.type)?0:Math.max(0,+u.ret||0),R=u.bside==='R',L2=LSH(u.type);
+    const poly=R?(L2?[[Sx,0],[0,0],[0,D],[Sx-D,D],[Sx-D,Sx],[Sx,Sx]]:[[Sx,0],[0,0],[0,D],[rt,D],[Sx-D,Sx-rt],[Sx-D,Sx],[Sx,Sx]]):(L2?[[0,0],[Sx,0],[Sx,D],[D,D],[D,Sx],[0,Sx]]:[[0,0],[Sx,0],[Sx,D],[Sx-rt,D],[D,Sx-rt],[D,Sx],[0,Sx]]);
+    legs(R?[[40,40],[Sx-80,40],[Sx-80,Sx-80],[10,D-80],[Sx-D+10,Sx-80]]:[[40,40],[Sx-80,40],[40,Sx-80],[Sx-80,D-80],[D-80,Sx-80]]);
+    if(R){box(0,0,-3,Sx,h,3,'bki');box(Sx,0,0,3,h,Sx,'bki')}else{box(-3,0,0,3,h,Sx,'bki');box(0,0,-3,Sx,h,3,'bki')}
+    slab(poly,0,t,'pi');const sh=Math.max(0,+u.shelves||0);for(let j=1;j<=sh;j++){const y=t+j*(h-2*t)/(sh+1)-t/2;slab(poly,y,y+t,'pi')}
+    slab(poly,h-t,h,'pi');
+    if(R){box(0,0,0,t,h,D,'pi');box(Sx-D,0,Sx-t,D,h,t,'pi')}else{box(Sx-t,0,0,t,h,D,'pi gh');box(0,0,Sx-t,D,h,t,'pi')}
+    poly.slice(2,poly.length-2).forEach((a,i)=>{const b=poly[i+3];quad([[a[0],1.5,a[1]],[b[0],1.5,b[1]],[b[0],h-1.5,b[1]],[a[0],h-1.5,a[1]]],'fri')})}
+  else{const Lx=lay(u,0),F=Lx.F,sw=Lx.sw;
+    legs([[45,40],[w-85,40],[45,d-80],[w-85,d-80]]);
+    box(0,0,-3,w,h,3,'bki');box(0,0,0,t,h,d,'pi');
+    const sh=shelfHoles(u);if(sh)sh.hs.forEach(y=>sh.rows.forEach(z=>dot(t,y,d-z,'sp')));
+    box(t,0,0,w-2*t,t,d,'pi');
+    if(ISW(u.type)){const pk=pockets(u).find(o=>o.part==='Bottom');if(pk)pk.pos.forEach(p=>[t+14,w-t-14].forEach(x=>dot(x,t,d-p,'ph')))}
+    for(let si=0;si<Lx.sec;si++){Lx.shelves.filter(q=>q.xs===t+si*(sw+t)).sort((a,b)=>a.y-b.y).forEach(q=>box(q.xs+1,q.y,0,sw-2,t,d-20,'pi'));if(si<Lx.sec-1)box(t+sw,t,0,t,h-2*t,d,'pi')}
+    const rl=Math.min(550,Math.max(250,Math.floor((d-30)/50)*50)),bw=w-2*t-26;
+    Lx.dr.slice().sort((a,b)=>a.by-b.by).forEach(q=>{const z0=d-rl,x0=t+13;box(x0,q.by,z0,bw,3,rl,'bxi');box(x0,q.by,z0,t,q.bh,rl,'bxi');box(x0,q.by,z0,bw,q.bh,t,'bxi');box(x0+bw-t,q.by,z0,t,q.bh,rl,'bxi');box(x0,q.by,d-t,bw,q.bh,t,'bxi')});
+    if(RAILS.includes(u.type)){box(t,h-t,0,w-2*t,t,100,'pi');box(t,h-t,d-100,w-2*t,t,100,'pi')}else box(t,h-t,0,w-2*t,t,d,'pi');
+    {const pk=pockets(u).find(o=>o.part==='Top'||o.part==='Top rail');if(pk)pk.pos.forEach(p=>[t+14,w-t-14].forEach(x=>{if(pk.part==='Top rail'){dot(x,h,d-p,'ph');dot(x,h,100-p,'ph')}else dot(x,h,d-p,'ph')}))}
+    box(w-t,0,0,t,h,d,'pi gh');
+    const fr=(x0,y0,ww,hh)=>quad([[x0,y0,d+ft],[x0+ww,y0,d+ft],[x0+ww,y0+hh,d+ft],[x0,y0+hh,d+ft]],'fri');
+    Lx.dr.forEach(q=>fr(1.5,q.fb,F.Wf,F.dfH));
+    for(let di=0;di<F.n&&F.doorH>0;di++)fr(F.dOff+1.5+di*(F.dw+3),Lx.doorTop-F.doorH,F.dw,F.doorH)}
+  // fit and draw
+  const all=L.flatMap(o=>o.pts).map(q=>pr(...q)),mnx=Math.min(...all.map(q=>q[0])),mxx=Math.max(...all.map(q=>q[0])),mny=Math.min(...all.map(q=>q[1])),mxy=Math.max(...all.map(q=>q[1]));
+  const k=Math.min((W-30)/(mxx-mnx),(H-34)/(mxy-mny)),ox=(W-(mxx-mnx)*k)/2-mnx*k,oy=(H-10-(mxy-mny)*k)/2-mny*k,M=q=>{const v=pr(...q);return (ox+v[0]*k).toFixed(1)+','+(oy+v[1]*k).toFixed(1)};
+  let o='';const fronts=L.filter(q=>q.cls==='fri');
+  L.filter(q=>q.cls!=='fri').forEach(m=>{if(!m.dot){o+='<polygon points="'+m.pts.map(M).join(' ')+'" class="'+m.cls+'"/>';return}
+    const v=M(m.pts[0]).split(',');o+='<ellipse cx="'+v[0]+'" cy="'+v[1]+'" rx="'+(m.cls==='ph'?Math.max(2.2,9*k):Math.max(1.4,2.5*k)).toFixed(1)+'" ry="'+(m.cls==='ph'?Math.max(1.3,5*k):Math.max(1.4,2.5*k)).toFixed(1)+'" class="'+m.cls+'"/>'});
+  fronts.forEach(q=>{o+='<polygon points="'+q.pts.map(M).join(' ')+'" class="fr"/>'});
+  o+='<text x="'+(W-8)+'" y="'+(H-8)+'" text-anchor="end" class="dm">Isometric · right side see-through, fronts dashed</text>';
+  svg.innerHTML=o;svg.setAttribute('aria-label','Isometric view of '+(u.name||'unit'))}
 function pocketMarks(u,X,Y,k,x,y0,side){ // side=false: front view, true: side section
   const P0=pockets(u);if(!P0.length||DIAG(u.type))return '';const t=+B(P().carcass).t||16,h=+u.h,r=Math.max(2.2,9*k);let g='';
   const dot=(cx,cy)=>'<ellipse cx="'+X(cx).toFixed(1)+'" cy="'+Y(cy).toFixed(1)+'" rx="'+r.toFixed(1)+'" ry="'+(r*.55).toFixed(1)+'" class="ph"/>';
@@ -1097,7 +1147,7 @@ function renderBuild(){
   const c=B(p.carcass),f=B(p.front),bk=B(p.back);
   if(box.childElementCount!==units.length||box.dataset.sig!==units.map(u=>u.id).join()){
     box.dataset.sig=units.map(u=>u.id).join();
-    box.innerHTML=units.map(u=>'<div class="cc" data-id="'+esc(u.id)+'"><h3></h3><div class="fig xr"><svg role="img"></svg></div><p class="nt"></p><div class="scroll"><table class="parts"><thead><tr><th>Part</th><th class="num">L × W</th><th class="num">Qty</th><th>Edging</th><th>Board</th></tr></thead><tbody></tbody></table></div><div class="pk"></div></div>').join('')}
+    box.innerHTML=units.map(u=>'<div class="cc" data-id="'+esc(u.id)+'"><h3></h3><div class="fig xr"><svg role="img"></svg></div><div class="fig xr iso"><svg role="img"></svg></div><p class="nt"></p><div class="scroll"><table class="parts"><thead><tr><th>Part</th><th class="num">L × W</th><th class="num">Qty</th><th>Edging</th><th>Board</th></tr></thead><tbody></tbody></table></div><div class="pk"></div></div>').join('')}
   units.forEach(u=>{
     const i=p.units.indexOf(u),card=box.querySelector('.cc[data-id="'+CSS.escape(u.id)+'"]');if(!card)return;
     const q=Math.round(+u.qty),w=+u.w,h=+u.h,d=+u.d,leg=LEGS.includes(u.type)?100:0,F=fronts(u);
@@ -1111,6 +1161,7 @@ function renderBuild(){
       o+='<text x="'+X(sx+d/2)+'" y="'+(gy+30)+'" text-anchor="middle" class="dm">Side section</text>';
       o+='<text transform="translate('+(X(0)-8)+','+Y(leg+h/2)+') rotate(-90)" text-anchor="middle" class="dm">'+h+(leg?' + '+leg+' legs':'')+'</text>';
       sv.innerHTML=o;sv.setAttribute('aria-label','See-through front and side section of '+(u.name||'unit'))}
+    isoView(card.querySelector('.iso svg'),u);
     const n=[];n.push('Carcass '+c.name+(RAILS.includes(u.type)?', two 100 mm top rails':', full top')+', '+(pocketOn()?'pocket-hole joined':'confirmat-screwed')+'; back '+bk.name+' pinned on.');
     if(F.n||F.k)n.push('Fronts '+f.name+', full overlay, 3 mm gaps'+(F.n?', '+(F.doorH<=900?2:F.doorH<=1600?3:4)+' Star soft-close 110° hinges per door, 0 mm cam plate':'')+'.');
     if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
