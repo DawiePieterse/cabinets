@@ -997,16 +997,17 @@ function renderSetup(){
 // pocket holes: 50 mm in from each edge, no more than 200 mm apart; two holes on narrow parts
 const PH=len=>{len=+len||0;if(len<60)return [Math.round(len/2)];if(len<=140)return [25,Math.round(len-25)];const n=Math.ceil((len-100)/200)+1;return Array.from({length:n},(_,j)=>j===n-1?Math.round(len-50):Math.round((50+j*(len-100)/(n-1))/5)*5)};
 const pocketOn=()=>(P().joint||'pocket')==='pocket';
+// pocket holes always go on the face nobody sees: underside of bottoms, top face of tops and rails, outside of drawer box fronts and backs
 function pockets(u){
   if(GAP(u.type)||!pocketOn())return [];
-  const t=+B(P().carcass).t||16,w=+u.w,d=+u.d,wl=ISW(u.type),L=[],add=(part,face,len,ends,into,n=1)=>{const pos=PH(len);L.push({part,face,len,pos,ends,into,n,count:pos.length*ends*n})};
-  if(u.type==='mwc'){const td=Math.min(d,300);add('Bottom','underside',d,2,'sides');add('Top','top face',td,2,'sides');return L}
-  if(DIAG(u.type)){add('Bottom','underside',d,2,'sides');add('Top','top face',d,2,'sides');return L}
-  add('Bottom',wl?'inside (top) face':'underside',d,2,'sides');
-  if(RAILS.includes(u.type))add('Top rail','top face',100,2,'sides',2);else add('Top','top face',d,2,'sides');
-  if((['bic','tall','open'].includes(u.type)&&w>1000))add('Divider','one face, top and bottom edge',d,2,'bottom and top');
-  const F=fronts(u);if(F.k){const bh=Math.max(70,Math.min(F.dfH-50,180));add('Drawer front/back','outside face',bh,2,'drawer sides',2*F.k)}
+  const t=+B(P().carcass).t||16,w=+u.w,d=+u.d,wl=ISW(u.type),tl=(LEGS.includes(u.type)?100:0)+(+u.h||0)>WY,L=[],add=(part,face,hid,len,ends,into,n=1)=>{const pos=PH(len);L.push({part,face,hid,len,pos,ends,into,n,count:pos.length*ends*n})};
+  const under=wl?'hidden: only seen from below, and covered if you fit a light pelmet':'hidden behind the kickboard or legs',topH=wl||tl?'hidden above eye level':'hidden under the worktop';
+  const td=u.type==='mwc'?Math.min(d,300):d;
+  add('Bottom','underside',under,d,2,'sides');
+  if(RAILS.includes(u.type))add('Top rail','top face',topH,100,2,'sides',2);else add('Top','top face',topH,td,2,'sides');
+  const F=DIAG(u.type)?{k:0}:fronts(u);if(F.k){const bh=Math.max(70,Math.min(F.dfH-50,180));add('Drawer front/back','outside face','hidden behind the drawer front, and facing the back',bh,2,'drawer sides',2*F.k)}
   return L}
+const divNote=u=>pocketOn()&&['bic','tall','open'].includes(u.type)&&+u.w>1000?'Divider: no pocket holes, so none show inside. Screw it straight down through the top and up through the bottom (4 × 40 mm screws, 3 per end), before the worktop goes on.':'';
 // adjustable shelves: 5 mm pin holes, two rows 50 mm in from the front and back edges, 32 mm apart, a few above and below each shelf
 const SP={dia:5,depth:10,inset:50,pitch:32,each:2};
 function shelfHoles(u){if(GAP(u.type)||DIAG(u.type)||u.type==='mwc')return null;const L=lay(u,0);if(!L.shelves.length)return null;
@@ -1042,7 +1043,6 @@ function isoView(svg,u){
     box(0,0,-3,w,h,3,'bki');box(0,0,0,t,h,d,'pi');
     const sh=shelfHoles(u);if(sh)sh.hs.forEach(y=>sh.rows.forEach(z=>dot(t,y,d-z,'sp')));
     box(t,0,0,w-2*t,t,d,'pi');
-    if(ISW(u.type)){const pk=pockets(u).find(o=>o.part==='Bottom');if(pk)pk.pos.forEach(p=>[t+14,w-t-14].forEach(x=>dot(x,t,d-p,'ph')))}
     for(let si=0;si<Lx.sec;si++){Lx.shelves.filter(q=>q.xs===t+si*(sw+t)).sort((a,b)=>a.y-b.y).forEach(q=>box(q.xs+1,q.y,0,sw-2,t,d-20,'pi'));if(si<Lx.sec-1)box(t+sw,t,0,t,h-2*t,d,'pi')}
     const rl=Math.min(550,Math.max(250,Math.floor((d-30)/50)*50)),bw=w-2*t-26;
     Lx.dr.slice().sort((a,b)=>a.by-b.by).forEach(q=>{const z0=d-rl,x0=t+13;box(x0,q.by,z0,bw,3,rl,'bxi');box(x0,q.by,z0,t,q.bh,rl,'bxi');box(x0,q.by,z0,bw,q.bh,t,'bxi');box(x0+bw-t,q.by,z0,t,q.bh,rl,'bxi');box(x0,q.by,d-t,bw,q.bh,t,'bxi')});
@@ -1166,6 +1166,7 @@ function renderBuild(){
     if(F.n||F.k)n.push('Fronts '+f.name+', full overlay, 3 mm gaps'+(F.n?', '+(F.doorH<=900?2:F.doorH<=1600?3:4)+' Star soft-close 110° hinges per door, 0 mm cam plate':'')+'.');
     if(F.k)n.push('Drawer boxes 16 mm on '+Math.min(550,Math.max(250,Math.floor((d-30)/50)*50))+' mm soft-close ball-bearing runners (H45, 35 kg), side-mounted, 13 mm clearance each side.');
     if(u.type==='bic'&&+u.rail)n.push('Hanging rail 60 mm below the hat shelf.');
+    if(divNote(u))n.push(divNote(u));
     if(ISW(u.type))n.push('Hung on two wall cabinet hangers.');
     if(LSH(u.type)){const dg=fronts(u).diag;n.push('L-shaped corner: '+fmt(+u.w)+' mm along each wall, two '+Math.round(dg.open-3)+' mm doors meeting at the inside corner, joined with a bi-fold (pie-cut) hinge set. Bottom, top and shelves are cut to the L shape from the square sizes listed.')}
     else if(DIAG(u.type)){const dg=fronts(u).diag;n.push('Diagonal corner: '+fmt(+u.w)+' mm along each wall, '+fmt(+u.ret||0)+' mm side sections, '+Math.round(dg.open)+' mm angled opening. Bottom, top and shelves are cut to the corner shape from the square sizes listed.')}
@@ -1174,7 +1175,7 @@ function renderBuild(){
      if(cuts.length)n.push('Cut-outs in the back: '+[...new Set(cuts)].join('; ')+'.')}
     card.querySelector('.nt').textContent=n.join(' ');
     {const pk=pockets(u),el=card.querySelector('.pk'),tot=pk.reduce((a,o)=>a+o.count,0);
-     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Hole centres, at each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+'</td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from bottom: ':'from front: ')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':'';
+     el.innerHTML=pk.length?'<h4><i class="phk"></i>Pocket holes · '+tot+' per unit'+(q>1?' · '+tot*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th>Face</th><th class="num">Holes</th><th>Hole centres, at each end</th></tr></thead><tbody>'+pk.map(o=>'<tr><td>'+esc(o.part)+(o.n>1?' ×'+o.n:'')+' <span class="mute">into '+esc(o.into)+'</span></td><td>'+esc(o.face)+' <span class="mute">'+esc(o.hid)+'</span></td><td class="num">'+o.count+'</td><td>'+(o.part.startsWith('Drawer')?'from bottom: ':'from front: ')+o.pos.join(' · ')+' mm</td></tr>').join('')+'</tbody></table></div>':'';
      const sh=shelfHoles(u);if(sh)el.innerHTML+='<h4><i class="spk"></i>Shelf-pin holes · '+sh.count+' per unit'+(q>1?' · '+sh.count*q+' in total':'')+'</h4><div class="scroll"><table><thead><tr><th>Drill in</th><th class="num">Holes</th><th>Heights from the bottom of the side</th></tr></thead><tbody><tr><td>'+(sh.sec>1?'Sides ×2 inside faces, divider both faces':'Sides ×2, inside faces')+' <span class="mute">'+SP.dia+' mm Ø, '+SP.depth+' mm deep, two rows '+SP.inset+' mm in from the front and back edges</span></td><td class="num">'+sh.count+'</td><td>'+sh.hs.join(' · ')+' mm</td></tr></tbody></table></div>'}
     card.querySelector('.parts tbody').innerHTML=(C.raw||[]).filter(r=>r.unit===i+1).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.L+' × '+r.W+'</td><td class="num">'+(r.qty/q)+'</td><td class="edge">'+(edgeTag(r)||'<span class="mute">none</span>')+'</td><td>'+esc(B(r.mat).name.replace(/ melamine| hardboard/,''))+'</td></tr>').join('');
   });
