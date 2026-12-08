@@ -115,7 +115,7 @@ main section[hidden]{display:none}
 .u .wtag{display:inline-block;font:600 12px Barlow,sans-serif;color:#fff;background:var(--wc);border-radius:10px;padding:1px 8px;margin-top:4px}
 .stick{position:sticky;top:var(--hdr,0px);z-index:3;background:var(--bg);padding-block:8px;margin-top:-8px}
 .stick.on{box-shadow:0 10px 12px -12px rgba(0,0,0,.45)}
-@media(max-width:600px){#elev{height:210px}}
+@media(max-width:600px){#elev{height:210px;transition:height .2s}.stick.on #elev{height:120px}.stick.on .wchips{margin-top:4px}.stick.on .wchips button{min-height:30px;padding:2px 10px;font-size:14px}}
 @media(max-height:620px){.stick{position:static}}
 .u.l{grid-template-columns:2.2em minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) repeat(8,minmax(0,1fr)) auto}
 .u.wb{border-left-color:var(--red)}
@@ -243,6 +243,12 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </section>
 
 <style>
+.dwrap{position:relative;display:block}
+.dwrap input{color:transparent}
+.dwrap input:focus{color:var(--ink)}
+.dwrap input:focus+.dshow{display:none}
+.dshow{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:16px;color:var(--ink)}
+.bizwarn{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,#c98a00 14%,var(--bg));border:1px solid #c98a00;border-radius:8px;padding:10px 14px;margin:0 0 14px}
 .qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
 .panel{background:var(--panel);border-radius:8px;padding:16px;display:grid;gap:10px}
 .panel h3{font-size:22px}
@@ -260,6 +266,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <section id="v-quote" class="wrap" hidden>
   <div class="head"><h2>Quote</h2><div class="tools"><button type="button" class="pri" id="pdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg><span><span class="lng">Download </span>PDF</span></button><button type="button" id="qCopy"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span>Copy<span class="lng"> as text</span></span></button><a class="btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a></div></div>
+  <div class="bizwarn" id="bizWarn" hidden><span><b>Your business details are still the examples.</b> Add your name, phone, email, VAT number and banking details before you send a quote.</span><a class="btn" href="#setup">Go to Setup</a></div>
   <div class="qgrid">
     <div style="display:grid;gap:16px">
       <div class="panel">
@@ -267,7 +274,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
         <label class="fl">Project name<input id="p_name"></label>
         <div class="row2"><label class="fl">Client<input id="p_client"></label><label class="fl">Client cell<input id="p_cphone" inputmode="tel"></label></div>
         <label class="fl">Site address<input id="p_site"></label>
-        <div class="row2"><label class="fl">Quote no.<input id="p_quoteNo"></label><label class="fl">Date<input id="p_date" type="date"></label></div>
+        <div class="row2"><label class="fl">Quote no.<input id="p_quoteNo"></label><label class="fl">Date<span class="dwrap"><input id="p_date" type="date"><span class="dshow" id="p_dshow" aria-hidden="true"></span></span></label></div>
       </div>
       <div class="panel">
         <h3>Materials</h3>
@@ -935,6 +942,7 @@ function quoteLines(){const p=P(),M=C.money,L=[];
 function renderQuote(){
   const p=P(),M=C.money;
   ['name','client','cphone','site','quoteNo','date'].forEach(k=>{const el=$('#p_'+k);if(document.activeElement!==el)el.value=p[k]||''});
+  {const d=p.date||'';$('#p_dshow').textContent=d?(()=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})})():''}
   ['carcass','front','back'].forEach(k=>{$('#p_'+k).innerHTML=S.boards.map(b=>'<option value="'+esc(b.id)+'"'+(b.id===p[k]?' selected':'')+'>'+esc(b.name)+'</option>').join('')});
   if(!$('#exList').contains(document.activeElement))$('#exList').innerHTML=p.extras.map((e,i)=>'<div class="ex" data-i="'+i+'"><input data-x="d" value="'+esc(e.d)+'" placeholder="Description" aria-label="Extra description"><input data-x="a" type="number" value="'+esc(e.a)+'" placeholder="R excl. VAT" aria-label="Extra amount"><button type="button" data-x="del" aria-label="Remove line">×</button></div>').join('');
   const rows=[['Boards ('+C.sheets+' sheets)',M.boards],['Cutting service',M.cut],['Edging ('+fmt(C.edgeM,0)+' m)',M.edgeC],['Hinge cups ('+M.cups+' × '+R(S.rates.cup)+')',M.cupC],['Hardware',M.hwT],['Assembly ('+C.nUnits+' units)',M.assy],['Installation',M.inst]];
@@ -955,7 +963,9 @@ function renderQuote(){
   const ph=(p.cphone||'').replace(/\D/g,''),intl=ph.startsWith('0')?'27'+ph.slice(1):ph;
   $('#waBtn').href='https://wa.me/'+intl+'?text='+encodeURIComponent('Hi '+(p.client||'')+', here is your quote '+p.quoteNo+' for '+p.name+': '+R(M.total).replace(/ /g,' ')+(S.vatReg?' incl. VAT':'')+'. Valid for '+S.valid+' days. Regards, '+S.biz);
 }
+function bizCheck(){const w=$('#bizWarn');if(w)w.hidden=!bizDefault()}
 function drawPaper(){const f=$('#paperFig');if(f&&f.clientWidth)elevation(f)}
+const bizDefault=()=>!String(S.biz||'').trim()||S.biz===DEF_SET.biz||S.phone===DEF_SET.phone||S.email===DEF_SET.email;
 function quoteText(){const p=P(),M=C.money;return S.biz+'\nQUOTATION '+p.quoteNo+' · '+nice(p.date)+'\nFor: '+(p.client||'')+(p.site?'\nSite: '+p.site:'')+'\nProject: '+p.name+'\n\n'+
   p.units.filter(u=>+u.qty).map(u=>'- '+u.qty+' × '+unitDesc(u)+' ('+u.w+'×'+u.h+'×'+u.d+' mm)').join('\n')+'\n\n'+quoteLines().map(l=>l[0]+': '+R(l[1])).join('\n')+
   (S.vatReg?'\nSubtotal: '+R(M.sub)+'\nVAT '+S.vat+'%: '+R(M.vat):'')+'\nTOTAL: '+R(M.total)+'\n\n'+S.terms}
@@ -1078,7 +1088,7 @@ const ft0=()=>+B(P().front).t||16;
 const roB=new ResizeObserver(()=>renderBuild());roB.observe($('#v-build'));
 const roR=new ResizeObserver(()=>drawPlanTab());roR.observe($('#planFig'));
 const roP=new ResizeObserver(()=>drawPaper());roP.observe($('#paper'));
-function derived(){C=compute(P());requestAnimationFrame(drawPlanTab);renderWallPick();{const n=$('#wyNote');if(n)n.textContent='worktop at '+fmt(WTOP)+' mm, so wall units hang from '+fmt(WY)+' mm';}renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();drawPaper();renderBuild()}
+function derived(){C=compute(P());bizCheck();requestAnimationFrame(drawPlanTab);renderWallPick();{const n=$('#wyNote');if(n)n.textContent='worktop at '+fmt(WTOP)+' mm, so wall units hang from '+fmt(WY)+' mm';}renderFigs();elevation();renderWarn();renderCut();renderSheets();renderHw();renderQuote();drawPaper();renderBuild()}
 function all(){renderTop();renderUnits();renderOpenings();renderServices();renderSetup();derived()}
 function changed(structural){save();if(structural){renderTop();renderUnits();renderOpenings();renderServices()}derived()}
 
@@ -1329,7 +1339,7 @@ $('#qCopy').addEventListener('click',()=>copy(quoteText(),'Quote'));
 
 // PDF, jsPDF loaded on demand
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-$('#pdfBtn').addEventListener('click',async()=>{const btn=$('#pdfBtn');btn.disabled=true;btn.querySelector('span').textContent='Preparing…';
+$('#pdfBtn').addEventListener('click',async()=>{if(bizDefault())toast('Heads up: your business details are still the examples');const btn=$('#pdfBtn');btn.disabled=true;btn.querySelector('span').textContent='Preparing…';
   try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     const blob=await buildPdf();await saveFile(fname(P().quoteNo+' '+P().name)+'.pdf',blob,'application/pdf')}
   catch(e){toast('Could not make the PDF. Check your connection.')}
