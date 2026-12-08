@@ -1153,24 +1153,33 @@ function planRedraw(svg){svg.id==='planSvg'?elevation(svg,0,0,'plan'):elevation(
   svg.addEventListener('pointerdown',e=>{const el=hitUnit(svg,e);if(!el||!planSvgOK(svg))return;const p=P(),i=+el.dataset.ui,u=p.units[i];if(!u)return;
     e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
     const ws=dragWalls(p),w=ws.find(x=>p.room?x.wi===+u.wall:true)||ws[0],pos=runPos(p,w,p.units)[i];
-    pd={svg,u,x0:e.clientX,y0:e.clientY,moved:false,grab:runAt(w,toPlan(svg,e))-(pos?pos.s:0),gap0:+u.gap||0,wall0:u.wall,order0:p.units.slice()}});
+    pd={svg,u,row:ISW(u.type),abs:{},x0:e.clientX,y0:e.clientY,moved:false,grab:runAt(w,toPlan(svg,e))-(pos?pos.s:0)};absFor(p,w)});
   svg.addEventListener('dblclick',e=>{const el=hitUnit(svg,e);if(!el||!planSvgOK(svg))return;const p=P(),u=p.units[+el.dataset.ui];if(!u)return;if(p.room&&!p.listAll&&+u.wall!==curWall(p)){p.viewWall=+u.wall;applyRoom(p);changed(true)}if(location.hash!=='#units')location.hash='#units';setTimeout(()=>{const c=$('#ulist .u[data-id="'+u.id+'"]'),g=c&&c.querySelector('[data-k="gap"]');if(g){c.scrollIntoView({block:'center'});g.focus();g.select()}},120)});
 });
+// rows: units of one row (floor or wall) on one wall, with absolute run positions
+const rowOf=(p,w,row,x)=>+x.qty>0&&ISW(x.type)===row&&(p.room?+x.wall===w.wi:!(p.layout==='L'&&x.wall==='B'));
+function absFor(p,w){const k=p.room?w.wi:'S';if(!pd.abs[k]){const pos=runPos(p,w,p.units);pd.abs[k]=p.units.filter(x=>x!==pd.u&&rowOf(p,w,pd.row,x)&&pos[p.units.indexOf(x)]).map(x=>({x,...pos[p.units.indexOf(x)]})).sort((a,b)=>a.s-b.s)}return pd.abs[k]}
+function rowStart(p,w){const u=pd.u,on=p.room?{...u,wall:w.wi,gap:0}:{...u,gap:0};return (runPos(p,w,p.units.map(x=>x===u?on:rowOf(p,w,pd.row,x)?{...x,qty:0}:x))[p.units.indexOf(u)]||{s:0}).s}
+function layoutRow(p,w,items){let pe=rowStart(p,w);items.forEach(o=>{const g=Math.max(0,Math.round((o.s-pe)/10)*10);o.x.gap=g;pe+=g+o.wd});
+  const slots=items.map(o=>p.units.indexOf(o.x)).sort((a,b)=>a-b);slots.forEach((j,n)=>{p.units[j]=items[n].x})}
+const SNAP=50;
 addEventListener('pointermove',e=>{if(!pd)return;if(!pd.moved&&Math.hypot(e.clientX-pd.x0,e.clientY-pd.y0)<5)return;if(!pd.moved){pd.moved=true;snap(true)}
   const p=P(),u=pd.u,q=toPlan(pd.svg,e),ws=dragWalls(p);
   let w=ws.find(x=>p.room?x.wi===+u.wall:true)||ws[0];
   if(p.room){let best=null;ws.forEach(x=>{const sv=Math.max(0,Math.min(x.len,(q[0]-x.a[0])*x.t[0]+(q[1]-x.a[1])*x.t[1])),d=Math.hypot(q[0]-(x.a[0]+x.t[0]*sv),q[1]-(x.a[1]+x.t[1]*sv));if(!best||d<best.d)best={x,d}});
-    if(best&&best.x.wi!==+u.wall&&best.d<900){u.wall=best.x.wi;w=best.x;pd.grab=(+u.w||0)*Math.max(1,Math.round(+u.qty||1))/2}}
-  const Wb=(+u.w||0)*Math.max(1,Math.round(+u.qty||1)),row=ISW(u.type),same=x=>x!==u&&+x.qty>0&&ISW(x.type)===row&&(p.room?+x.wall===w.wi:!(p.layout==='L'&&x.wall==='B'));
+    if(best&&best.x.wi!==+u.wall&&best.d<900){const old=w;absFor(p,best.x);u.wall=best.x.wi;layoutRow(p,old,absFor(p,old).map(o=>({x:o.x,s:o.s,wd:o.e-o.s})));w=best.x;pd.grab=(+u.w||0)*Math.max(1,Math.round(+u.qty||1))/2}}
+  const Wb=(+u.w||0)*Math.max(1,Math.round(+u.qty||1)),others=absFor(p,w),start=rowStart(p,w);
   let pdes=Math.max(0,Math.min(w.len-Wb,runAt(w,q)-pd.grab));
-  const allow=(runPos(p,w,p.units.map(x=>x===u?{...x,gap:0}:same(x)?{...x,qty:0}:x))[p.units.indexOf(u)]||{s:0}).s;
-  const pos=runPos(p,w,p.units.map(x=>x===u?{...x,qty:0}:x)),others=p.units.map((x,j)=>({x,j})).filter(o=>same(o.x)&&pos[o.j]).map(o=>({x:o.x,...pos[o.j]})).sort((a,b)=>a.s-b.s);
   const k=others.filter(o=>(o.s+o.e)/2<pdes+Wb/2).length;
-  u.gap=pd.gap0; // snap to the neighbour; only a typed gap is kept
-  p.units.splice(p.units.indexOf(u),1);const ins=k<others.length?p.units.indexOf(others[k].x):others.length?p.units.indexOf(others[others.length-1].x)+1:p.units.length;p.units.splice(ins,0,u);
+  let pe=start;others.slice(0,k).forEach(o=>{pe=Math.max(o.s,pe)+(o.e-o.s)});
+  const nx=others[k];let snapTo='';
+  if(pdes-pe<SNAP){pdes=pe;snapTo=k?'snapped to '+(others[k-1].x.name||'unit'):'snapped to the corner'}
+  else if(nx&&nx.s-(pdes+Wb)<SNAP){pdes=Math.max(pe,nx.s-Wb);snapTo='snapped to '+(nx.x.name||'unit')}
+  else if(!nx&&w.len-(pdes+Wb)<SNAP){pdes=Math.max(pe,w.len-Wb);snapTo='snapped to the wall end'}
+  layoutRow(p,w,others.slice(0,k).map(o=>({x:o.x,s:o.s,wd:o.e-o.s})).concat([{x:u,s:pdes,wd:Wb}],others.slice(k).map(o=>({x:o.x,s:o.s,wd:o.e-o.s}))));
   planRedraw(pd.svg);
   const np=runPos(p,w,p.units)[p.units.indexOf(u)]||{s:pdes,e:pdes+Wb},left=w.R?w.len-np.e:np.s,tip=$('#dragTip');
-  const nb=k?others[k-1].x:null;tip.textContent=(p.room?'Wall '+(w.wi+1)+' · ':'')+(nb?'after '+(nb.name||'unit')+' '+(p.units.indexOf(nb)+1):'at the corner')+' · left edge '+fmt(left)+' mm'+(u.gap?' · gap '+fmt(u.gap):'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.hidden=false});
+  tip.textContent=(p.room?'Wall '+(w.wi+1)+' · ':'')+'left edge '+fmt(left)+' mm'+(u.gap?' · gap '+fmt(u.gap):'')+(snapTo?' · '+snapTo:'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.hidden=false});
 const pdEnd=()=>{if(!pd)return;const d=pd;pd=null;$('#dragTip').hidden=true;if(d.moved){changed(true)}};
 addEventListener('pointerup',pdEnd);addEventListener('pointercancel',pdEnd);
 // add menus
