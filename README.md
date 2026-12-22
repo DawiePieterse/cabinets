@@ -11,7 +11,9 @@ A single-page PWA for South African cabinet makers and kitchen installers. Enter
 - **Room** – straight or L-shape (return wall on the left), back and return wall sizes, windows and doors on the back wall, appliance spaces (stove, fridge, dishwasher, washer) with fit warnings.
 - **Power & plumbing** – plug points, water points and waste pipes on the walls, drawn in every view, with clash warnings and back-panel cut-outs per cabinet.
 - **Corner units** – blind corner base and blind corner wall units with a blind panel.
-- **Drawings** – front (both walls unfolded), 3D and plan views, see-through construction view, and the drawing on the PDF quote.
+- **Rendered 3D** – the cabinets in their real board colours with shadows: turn, zoom, open the doors and drawers, tap a unit to edit it, save a picture. The picture also goes on the quote (switch it off under Quote → Materials).
+- **Finishes** – doors, worktop, walls and floor swatches. Doors change the board and the price; the others only change the drawings. Set each board's colour in Setup → Boards.
+- **Drawings** – front (both walls unfolded), plan views, see-through construction view, and the drawing on the PDF quote.
 
 Data stays in the browser (localStorage). Setup → Backup to move it between devices.
 
@@ -20,10 +22,22 @@ Data stays in the browser (localStorage). Setup → Backup to move it between de
 | File | |
 |---|---|
 | `index.html` | The whole app (HTML, CSS, JS) |
+| `view3d.js` | Rendered 3D view, built from `src/view3d.js` (three.js inside); loaded when first needed |
 | `manifest.json`, `sw.js` | PWA install + offline shell |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | Icons |
 
 The PDF is made with jsPDF 2.5.1 + jspdf-autotable 3.8.2, loaded from cdnjs on first use (then cached by the service worker).
+
+## Building the 3D file
+
+Only needed after changing `src/view3d.js`:
+
+```
+npm i --no-save three esbuild
+npx esbuild src/view3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=view3d.js
+```
+
+If `view3d.js` or WebGL is missing, the app falls back to the simple line 3D view.
 
 ## Deploy
 
